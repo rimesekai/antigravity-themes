@@ -186,7 +186,8 @@ function agyThemeHost(bundle) {
     if (appMenuBuilt) buildAppMenu(false);
     if (current.theme !== 'md3e') closeAppMenu();
     // Themes change the title bar's padding and font: re-anchor the menu
-    requestAnimationFrame(() => { position(); syncTitleBarOverlay(); });
+    requestAnimationFrame(() => position());
+    scheduleOverlaySync();
   }
 
   // The window controls (minimize/maximize/close) are drawn by Windows in
@@ -195,8 +196,10 @@ function agyThemeHost(bundle) {
   // turns a non-RGB serialization such as lch(12% 4 190) into rgb(12, 4, 190):
   // the bright blue behind the close button. Resolve through a canvas, which
   // always reads back sRGB bytes. electronNative is frozen (contextBridge),
-  // so it cannot be wrapped; re-assert on focus instead.
+  // so it cannot be wrapped; re-assert across startup and on focus/resize.
   let overlayCanvas = null;
+  let overlayTimers = [];
+  let titleBarSyncedOnce = false;
   function cssHex(varName) {
     const probe = document.createElement('div');
     probe.style.color = `var(${varName})`;
@@ -209,15 +212,30 @@ function agyThemeHost(bundle) {
     ctx.clearRect(0, 0, 1, 1);
     ctx.fillStyle = color;
     ctx.fillRect(0, 0, 1, 1);
-    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+    if (!a) return null;
     return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
   }
   function syncTitleBarOverlay() {
     if (!document.body || !window.electronNative?.setTitleBarOverlay) return;
     try {
-      window.electronNative.setTitleBarOverlay({ color: cssHex('--sidebar'), symbolColor: cssHex('--foreground') });
+      const color = cssHex('--sidebar');
+      const symbolColor = cssHex('--foreground');
+      if (!color || !symbolColor) return;
+      window.electronNative.setTitleBarOverlay({ color, symbolColor });
     } catch {
       // older shells without the overlay API
+    }
+  }
+  function clearOverlayTimers() {
+    for (const id of overlayTimers) clearTimeout(id);
+    overlayTimers = [];
+  }
+  function scheduleOverlaySync() {
+    clearOverlayTimers();
+    requestAnimationFrame(() => syncTitleBarOverlay());
+    for (const ms of [150, 500, 1200, 2500]) {
+      overlayTimers.push(setTimeout(syncTitleBarOverlay, ms));
     }
   }
 
@@ -666,6 +684,10 @@ function agyThemeHost(bundle) {
       const r = bar.getBoundingClientRect();
       hostEl.style.display = 'block';
       hostEl.style.transform = `translate(${Math.round(r.left + 22)}px, ${Math.round(r.top + (r.height - 32) / 2)}px)`;
+      if (!titleBarSyncedOnce) {
+        titleBarSyncedOnce = true;
+        scheduleOverlaySync();
+      }
       return;
     }
     const items = document.querySelectorAll('[data-testid="title-menu-bar-item"]');
@@ -686,6 +708,10 @@ function agyThemeHost(bundle) {
     trigger.style.letterSpacing = cs.letterSpacing;
     trigger.style.padding = cs.padding;
     trigger.style.borderRadius = cs.borderRadius;
+    if (!titleBarSyncedOnce) {
+      titleBarSyncedOnce = true;
+      scheduleOverlaySync();
+    }
   }
 
   function openMenu() {
@@ -856,11 +882,23 @@ function agyThemeHost(bundle) {
       e.preventDefault();
     }
   }
+  const onFocus = () => {
+    syncTitleBarOverlay();
+    setTimeout(syncTitleBarOverlay, 100);
+  };
+  const onResize = () => {
+    position();
+    syncTitleBarOverlay();
+  };
+  const onVisibility = () => {
+    if (!document.hidden) syncTitleBarOverlay();
+  };
   window.addEventListener('pointerdown', onPointerDown, true);
   window.addEventListener('click', onClickCapture, true);
   window.addEventListener('keydown', onKeyDown, true);
-  window.addEventListener('resize', position);
-  window.addEventListener('focus', syncTitleBarOverlay);
+  window.addEventListener('resize', onResize);
+  window.addEventListener('focus', onFocus);
+  document.addEventListener('visibilitychange', onVisibility);
   document.fonts?.addEventListener('loadingdone', position);
 
   window.addEventListener('message', onFrameMessage);
@@ -879,11 +917,13 @@ function agyThemeHost(bundle) {
   const codeTools = typeof agyCodeTools === 'function' ? agyCodeTools() : null;
 
   function dispose() {
+    clearOverlayTimers();
     window.removeEventListener('pointerdown', onPointerDown, true);
     window.removeEventListener('click', onClickCapture, true);
     window.removeEventListener('keydown', onKeyDown, true);
-    window.removeEventListener('resize', position);
-    window.removeEventListener('focus', syncTitleBarOverlay);
+    window.removeEventListener('resize', onResize);
+    window.removeEventListener('focus', onFocus);
+    document.removeEventListener('visibilitychange', onVisibility);
     window.removeEventListener('message', onFrameMessage);
     document.fonts?.removeEventListener('loadingdone', position);
     hostEl?.remove();

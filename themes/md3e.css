@@ -63,6 +63,7 @@
   --card: var(--md-sys-color-surface-container-high) !important;
   --card-border: var(--md-sys-color-outline-variant) !important;
   --sidebar: var(--md-sys-color-surface-container) !important;
+  --shell: var(--md-sys-color-surface-container) !important;
   --sidebar-secondary: var(--md-sys-color-secondary-container) !important;
   --sidebar-muted: var(--md-nav-hover) !important;
   --link: var(--md-sys-color-primary) !important;
@@ -260,15 +261,20 @@
    theme only sets those variables: the app's margins, its sidebar-closed gap
    and its split panes keep working. --card-edge is the 0.5px hairline the app
    draws around every pane; M3 has no such stroke. */
+:root[data-agy-theme="md3e"] .agy-shell,
 :root[data-agy-theme="md3e"] .agy-inset-shell {
-  --shell-canvas: var(--md-sys-color-surface-container);
+  --shell-canvas: var(--md-sys-color-surface-container) !important;
   --card-gap: 12px;
   --card-radius: var(--md-sys-shape-corner-extra-large);
   --card-edge: transparent;
   --sash-line: var(--md-sys-color-outline);
   --sash-glow: transparent;
 }
-:root[data-agy-theme="md3e"] [data-testid="title-menu-bar"] {
+:root[data-agy-theme="md3e"] [data-testid="title-menu-bar"],
+:root[data-agy-theme="md3e"] div:has(> [data-testid="title-menu-bar"]):not(:has(.agy-inset-shell)),
+:root[data-agy-theme="md3e"] [data-testid="legacy-window-controls-reserve"],
+:root[data-agy-theme="md3e"] [data-testid="window-controls-reserve"] {
+  background: var(--md-sys-color-surface-container) !important;
   border-bottom: 0;
   box-shadow: none;
 }

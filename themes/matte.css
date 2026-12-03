@@ -47,6 +47,7 @@
   --card: var(--m-raised) !important;
   --card-border: var(--m-line-2) !important;
   --sidebar: var(--m-window) !important;
+  --shell: var(--m-window) !important;
   --sidebar-secondary: var(--m-select) !important;
   --sidebar-muted: var(--m-raised) !important;
   --link: var(--m-text-max) !important;
@@ -195,8 +196,9 @@
    flush against the sidebar a 1px ring read as the very divider the user
    asked to remove (live v4.0). Tone alone (#151517 on #0e0e10) marks the
    panel; the gap lets its corners read as a card. */
+:root[data-agy-theme="matte"] .agy-shell,
 :root[data-agy-theme="matte"] .agy-inset-shell {
-  --shell-canvas: var(--m-window);
+  --shell-canvas: var(--m-window) !important;
   --card-gap: 8px;
   --card-radius: 14px;
   --card-edge: transparent;
@@ -215,6 +217,14 @@
 }
 :root[data-agy-theme="matte"] .agy-sheet {
   background-image: none !important;
+}
+:root[data-agy-theme="matte"] [data-testid="title-menu-bar"],
+:root[data-agy-theme="matte"] div:has(> [data-testid="title-menu-bar"]):not(:has(.agy-inset-shell)),
+:root[data-agy-theme="matte"] [data-testid="legacy-window-controls-reserve"],
+:root[data-agy-theme="matte"] [data-testid="window-controls-reserve"] {
+  background: var(--m-window) !important;
+  border-bottom: 0;
+  box-shadow: none;
 }
 
 /* The right-hand pane (terminal, task output, files, Swarm): its tab strip

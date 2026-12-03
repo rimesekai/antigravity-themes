@@ -8,7 +8,7 @@ import { ROOT, pageScript, frameScript, REMOVE_SCRIPT, PROBE_SCRIPT, selectScrip
 import { readPort, evaluateEverywhere, watch, scriptFor } from '../lib/injector.mjs';
 import { installDir, stateFile, logFile, portFile, appResourcesDir } from '../lib/paths.mjs';
 import { launch, writeAutostart, removeAutostart, hasAutostart, autostartFile } from '../lib/autostart.mjs';
-import { appState, buildId, ensureApp, patchApp, removeLegacyArchive, restoreArchive, unpatchApp } from '../lib/native.mjs';
+import { appState, archiveState, buildId, ensureApp, patchApp, patchArchive, removeLegacyArchive, restoreArchive, unpatchApp } from '../lib/native.mjs';
 import { installPlugin, pluginDir, removePlugin } from '../lib/plugin.mjs';
 import { removeTree } from '../lib/asar.mjs';
 
@@ -136,6 +136,20 @@ async function themedWindows() {
   return { themed: results.filter(isThemed).length, total: results.length };
 }
 
+async function patchAsar() {
+  const resources = appResourcesDir();
+  if (!existsSync(path.join(resources, 'app.asar'))) {
+    fail(`Could not find Antigravity app.asar at ${resources}. Is Antigravity installed?`);
+  }
+  const page = pageScript(ROOT), frame = frameScript(ROOT), build = buildId(page, frame);
+  if (ensureApp(resources)) say(`Extracted the app to ${path.join(resources, 'app')}.`);
+  const { appVersion } = patchApp(path.join(resources, 'app'), { page, frame, build });
+  patchArchive(resources, { page, frame });
+  say(`Patched app.asar directly for Antigravity ${appVersion} (build ${build}).`);
+  say(`Keeper plugin: ${installPlugin(ROOT, { build, version: pkg.version })}`);
+  say('Done. Restart Antigravity if it was running.');
+}
+
 // The permanent install: the scripts go into Antigravity's own files
 // (lib/native.mjs), and the keeper plugin (lib/plugin.mjs, lib/keeper.mjs)
 // puts them back after an Antigravity update. Nothing of ours keeps running.
@@ -160,16 +174,17 @@ async function installNative() {
   }
 
   const page = pageScript(ROOT), frame = frameScript(ROOT), build = buildId(page, frame);
-  try {
-    if (restoreArchive(resources)) say("Restored the app's own app.asar (an earlier version had patched it).");
-  } catch (err) {
-    say(`app.asar still holds an earlier patch: it is in use while Antigravity runs (${err.code || err.message}).`);
-    say('  Harmless, Antigravity loads resources/app; run install again with Antigravity closed to restore it.');
-  }
   if (removeLegacyArchive(resources)) say('Removed app.asar.patched, left by an earlier build.');
   if (ensureApp(resources)) say(`Extracted the app to ${path.join(resources, 'app')}.`);
   const { appVersion } = patchApp(path.join(resources, 'app'), { page, frame, build });
-  say(`Patched Antigravity ${appVersion}: the themes load with every start.`);
+  say(`Patched Antigravity ${appVersion} (resources/app): the themes load with every start.`);
+  try {
+    patchArchive(resources, { page, frame });
+    say(`Patched app.asar directly for Antigravity ${appVersion} (build ${build}).`);
+  } catch (err) {
+    say(`Could not update app.asar while Antigravity runs (${err.code || err.message}).`);
+    say('  For Antigravity 2.33+, close Antigravity and run apply-patch.cmd (or "patch-asar") to update app.asar.');
+  }
   say(`Keeper plugin: ${installPlugin(ROOT, { build, version: pkg.version })}`);
   say('  Antigravity runs it at each start; after an update it puts the themes back.');
 
@@ -296,8 +311,10 @@ async function status() {
   const resources = appResourcesDir();
   const app = appState(resources);
   const native = app.stamp && app.extractedVersion === app.appVersion;
+  const page = pageScript(ROOT), frame = frameScript(ROOT);
+  const asarStatus = archiveState(resources, { page, frame });
   const keeper = existsSync(path.join(pluginDir(), 'sidecars', 'keeper', 'sidecar.json'));
-  say(`Native:      ${native ? `patched (build ${app.stamp.build}, Antigravity ${app.appVersion})` : app.stamp ? `outdated (made for ${app.extractedVersion}, Antigravity is ${app.appVersion})` : 'no'}`);
+  say(`Native:      ${native ? `patched (build ${app.stamp.build}, Antigravity ${app.appVersion}, app.asar ${asarStatus})` : app.stamp ? `outdated (made for ${app.extractedVersion}, Antigravity is ${app.appVersion})` : 'no'}`);
   say(`Keeper:      ${keeper ? pluginDir() : 'no'}`);
   const dir = installDir();
   let installed = null;
@@ -317,8 +334,10 @@ async function status() {
     say(`Antigravity: ${existsSync(portFile()) ? err.message : `not running (no ${portFile()})`}`);
   }
   say();
-  if (native && keeper) {
-    say('OK: installed natively, kept across Antigravity updates.');
+  if (native && keeper && asarStatus === 'patched') {
+    say('OK: installed natively, app.asar is current, kept across Antigravity updates.');
+  } else if (native && keeper) {
+    say(`Partial: resources/app is current, but app.asar is ${asarStatus}. Close Antigravity and run apply-patch.cmd (or "patch-asar").`);
   } else if (installed && hasAutostart() && state) {
     say('OK: installed with the background process.');
   } else {
@@ -337,6 +356,7 @@ Usage: ${NPX} <command>
   install                   The older way: copies the themes to ${installDir()} and themes Antigravity
                             from a background process started at logon.
   uninstall                 Remove the themes, the plugin, the background process and its logon entry
+  patch-asar                Patch resources/app.asar directly (for Antigravity 2.33+; run while closed)
   start                     Start the background process that themes every window (not permanent)
   stop                      Stop it (open windows keep the theme until they reload)
   on                        Apply the themes to the open windows once (not permanent)
@@ -347,7 +367,7 @@ Usage: ${NPX} <command>
 }
 
 const commands = {
-  install, uninstall, on, off, theme, status, run, help,
+  install, uninstall, 'patch-asar': patchAsar, on, off, theme, status, run, help,
   start: async () => {
     const state = await running() ?? await startBackground(path.join(ROOT, 'bin', 'cli.mjs'));
     if (!state) fail(`could not start; see ${logFile()}`);

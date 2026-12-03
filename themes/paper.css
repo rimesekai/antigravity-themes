@@ -23,6 +23,7 @@
   --card: var(--p-raised) !important;
   --card-border: var(--p-line-2) !important;
   --sidebar: var(--p-window) !important;
+  --shell: var(--p-window) !important;
   --sidebar-secondary: var(--p-select) !important;
   --sidebar-muted: var(--p-raised) !important;
   --link: var(--p-text-max) !important;   /* monochrome: links are underlined ink */
@@ -55,8 +56,9 @@
    variables. The page: a sheet with 4px corners and a crisp 1px rule, no
    shadow. A rule is how e-ink draws structure, so the app's hairline stays,
    at a full pixel. A docked side panel is the facing page: it shares the rule. */
+:root[data-agy-theme="paper"] .agy-shell,
 :root[data-agy-theme="paper"] .agy-inset-shell {
-  --shell-canvas: var(--p-window);
+  --shell-canvas: var(--p-window) !important;
   --card-gap: 10px;
   --card-radius: 4px;
   --card-edge: var(--p-line-2);
@@ -75,6 +77,14 @@
 }
 :root[data-agy-theme="paper"] .agy-sheet {
   background-image: none !important;
+}
+:root[data-agy-theme="paper"] [data-testid="title-menu-bar"],
+:root[data-agy-theme="paper"] div:has(> [data-testid="title-menu-bar"]):not(:has(.agy-inset-shell)),
+:root[data-agy-theme="paper"] [data-testid="legacy-window-controls-reserve"],
+:root[data-agy-theme="paper"] [data-testid="window-controls-reserve"] {
+  background: var(--p-window) !important;
+  border-bottom: 0;
+  box-shadow: none;
 }
 
 /* Inactive webview occlusion guard: prevent GPU compositor bleeding */
