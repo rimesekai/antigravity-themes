@@ -323,10 +323,10 @@ webview[style*="opacity: 0.005"] {
 }
 
 
-/* 05 — Antigravity's own glass layer (data-newux-theme, since the November
-   update). Its rules outrank ours, so its tokens are mapped to Matte here and the
-   surfaces it paints with literal values are restated. */
-:root[data-agy-theme="matte"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) {
+/* 05 — Antigravity's own theme layer (body[data-agy-theme], formerly
+   data-newux-theme). Its rules outrank ours, so its tokens are mapped to Matte
+   here and the surfaces it paints with literal values are restated. */
+:root[data-agy-theme="matte"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) {
   --glass: var(--m-raised);
   --glass-border: var(--m-line);
   --glass-highlight: transparent;
@@ -339,36 +339,79 @@ webview[style*="opacity: 0.005"] {
   --onyx-selected: var(--m-select);
   --nux-focus-ring: var(--m-line-3);
   --nux-chip-shadow: none;
+  --nux-radius-md: 8px;
+  --nux-radius-lg: 12px;
+  --nux-radius-xl: 14px;
+  --nux-radius-2xl: 14px;
+  --nux-radius-pill: 9999px;
+  --nux-composer-radius: 14px;
 }
 
 /* P1 — Bubble & composer */
-:root[data-agy-theme="matte"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .agy-user-bubble-frame {
+:root[data-agy-theme="matte"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-user-bubble-frame {
   padding: 1px;
   background: var(--card-border);
   border-radius: 12px;
 }
-:root[data-agy-theme="matte"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .agy-user-bubble {
+:root[data-agy-theme="matte"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-user-bubble,
+:root[data-agy-theme="matte"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-user-bubble.agy-user-bubble-tinted {
   background: var(--card);
   color: var(--m-text);
   box-shadow: none;
   border-radius: 11px;
 }
-:root[data-agy-theme="matte"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .surface-composer {
+:root[data-agy-theme="matte"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-agent-bubble {
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--m-line);
+}
+:root[data-agy-theme="matte"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-teammate-bubble {
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--m-line-2);
+}
+:root[data-agy-theme="matte"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .surface-composer,
+:root[data-agy-theme="matte"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-floating-composer-pill.surface-composer,
+:root[data-agy-theme="matte"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-floating-composer-expanded .surface-composer {
   padding: 1px;
   background: var(--card-border);
   box-shadow: 0 10px 28px -14px var(--m-shadow);
 }
-:root[data-agy-theme="matte"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .surface-composer:focus-within {
+:root[data-agy-theme="matte"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .surface-composer:focus-within {
   background: var(--m-line-3);
 }
-:root[data-agy-theme="matte"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .surface-composer > .surface-composer-card {
+:root[data-agy-theme="matte"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .surface-composer > .surface-composer-card {
   background: var(--card);
   backdrop-filter: none;
   box-shadow: none;
 }
+:root[data-agy-theme="matte"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-send-button:not(:disabled) {
+  box-shadow: none;
+}
+:root[data-agy-theme="matte"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-sidebar-row[data-selected="true"] {
+  background: var(--m-select);
+  --row-bg: var(--m-select) !important;
+  box-shadow: none;
+}
+:root[data-agy-theme="matte"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-sidebar-raised {
+  background: var(--m-raised);
+  box-shadow: inset 0 0 0 1px var(--m-line-2);
+}
+:root[data-agy-theme="matte"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-sidebar-raised:hover {
+  background: var(--m-high);
+  box-shadow: inset 0 0 0 1px var(--m-line-3);
+}
+:root[data-agy-theme="matte"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) [data-slot="toggle-group"] {
+  background: var(--m-inset);
+  border-color: var(--m-line);
+  box-shadow: none;
+}
+:root[data-agy-theme="matte"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) [data-slot="toggle-group"] > button[data-pressed] {
+  background: var(--m-high);
+  color: var(--m-text-max);
+  box-shadow: none;
+}
 
 /* P2 — Menus & Overlays */
-:root[data-agy-theme="matte"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .agy-overlay[role="menu"] {
+:root[data-agy-theme="matte"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-overlay[role="menu"] {
   background: var(--m-raised);
   border-radius: 12px;
   border: 1px solid var(--m-line-2);
@@ -392,11 +435,11 @@ webview[style*="opacity: 0.005"] {
 :root[data-agy-theme="matte"] .settings-modal-backdrop {
   background: rgb(0 0 0 / 0.55);
 }
-:root[data-agy-theme="matte"] .agy-dialog > button[aria-label="Close"] {
+:root[data-agy-theme="matte"] .agy-dialog > button:is([aria-label="Close"], .no-focus-ring, .absolute) {
   border-radius: 6px !important;
   color: var(--m-text-3);
 }
-:root[data-agy-theme="matte"] .agy-dialog > button[aria-label="Close"]:hover {
+:root[data-agy-theme="matte"] .agy-dialog > button:is([aria-label="Close"], .no-focus-ring, .absolute):hover {
   background: var(--m-hover);
   color: var(--m-text);
 }
@@ -663,6 +706,7 @@ webview[style*="opacity: 0.005"] {
   height: 14px;
   background: var(--m-text-3);
   box-shadow: none !important;
+  translate: none !important;
   transform: translateX(2px) !important;
   transition: transform 120ms ease-out, background-color 80ms linear;
 }
@@ -923,6 +967,63 @@ webview[style*="opacity: 0.005"] {
   border-color: var(--m-line-3) !important;
 }
 
+
+/* 85 — Overview & Recent Desktop UI */
+:root[data-agy-theme="matte"] [data-testid="overview-panel-host-gutter"]:not(:has(> [data-layout="cards"])),
+:root[data-agy-theme="matte"] [data-testid="overview-panel-host-sibling"]:not(:has(> [data-layout="cards"])),
+:root[data-agy-theme="matte"] [data-testid="overview-panel-host-overlay"]:not(:has(> [data-layout="cards"])),
+:root[data-agy-theme="matte"] [data-testid="battle-overview-dropdown"] {
+  border-color: var(--m-line-2);
+  border-radius: 12px;
+  background: var(--m-panel);
+  box-shadow: 0 16px 40px -12px var(--m-shadow-menu);
+}
+:root[data-agy-theme="matte"] [data-testid="overview-panel-host-header"]:has(> *),
+:root[data-agy-theme="matte"] [data-testid="overview-panel-overview-card"],
+:root[data-agy-theme="matte"] [data-layout="cards"] [data-testid^="overview-accumulated-section-"] {
+  border-color: var(--m-line);
+  border-radius: 12px;
+  background: var(--m-panel);
+}
+:root[data-agy-theme="matte"] [data-testid^="overview-panel-row-"],
+:root[data-agy-theme="matte"] [data-testid^="accumulated-item-"] {
+  border-radius: 8px;
+}
+:root[data-agy-theme="matte"] [data-testid^="overview-panel-row-"]:hover,
+:root[data-agy-theme="matte"] [data-testid^="accumulated-item-"]:hover {
+  background: var(--m-hover);
+  color: var(--m-text-max);
+}
+:root[data-agy-theme="matte"] [data-testid^="overview-accumulated-section-"] span.rounded-full {
+  background: var(--m-high);
+  color: var(--m-text-2);
+  opacity: 1;
+}
+:root[data-agy-theme="matte"] [data-testid="bottom-terminal-panel"] {
+  border-top-color: var(--m-line);
+}
+:root[data-agy-theme="matte"] [data-testid="bottom-terminal-panel-sidebar"] {
+  border-left-color: var(--m-line);
+  background: var(--m-window);
+}
+:root[data-agy-theme="matte"] [data-testid="webview-download-drawer"] > .border-b,
+:root[data-agy-theme="matte"] [data-testid="customization-card"] {
+  border-color: var(--m-line);
+}
+:root[data-agy-theme="matte"] [data-testid="auto-locale-butter-bar"],
+:root[data-agy-theme="matte"] [data-testid="workspace-trust-restricted-banner"],
+:root[data-agy-theme="matte"] [data-testid="voice-mic-warning"] {
+  border-color: var(--m-line-2);
+  background: var(--m-raised);
+  color: var(--m-text);
+}
+:root[data-agy-theme="matte"] [data-testid="webview-prompt-card"],
+:root[data-agy-theme="matte"] [data-testid="webview-device-chooser-bubble"],
+:root[data-agy-theme="matte"] [data-testid="voice-dock-composer"] > div {
+  border-color: var(--m-line-2);
+  background: var(--m-panel);
+  box-shadow: 0 16px 40px -12px var(--m-shadow-menu);
+}
 
 /* 90 — Swarm and other sidecar panes: themes/frames/matte.css. They are
    cross-origin frames; frame-host.js loads that stylesheet inside them. */

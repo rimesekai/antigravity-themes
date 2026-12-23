@@ -46,8 +46,8 @@
   --m-shadow:      rgb(0 0 0 / 0.7);
   --m-shadow-menu: rgb(0 0 0 / 0.75);
 
-  --m-font-ui:      "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --m-font-display: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --m-font-ui:      "Segoe UI Variable Text", "Segoe UI", "Noto Sans SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --m-font-display: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", "Noto Sans SC", "Microsoft YaHei UI", system-ui, sans-serif;
   --m-font-mono:    "Cascadia Mono", "Cascadia Code", Consolas, monospace;
 }
 

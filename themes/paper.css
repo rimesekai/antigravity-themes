@@ -34,8 +34,8 @@
   text-underline-offset: 2px;
 }
 
-/* 05 — Onyx layer override */
-:root[data-agy-theme="paper"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) {
+/* 05 — Antigravity's own theme layer override */
+:root[data-agy-theme="paper"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) {
   --glass: var(--p-raised);
   --glass-border: var(--p-line);
   --glass-highlight: transparent;
@@ -48,6 +48,46 @@
   --onyx-selected: var(--p-select);
   --nux-focus-ring: var(--p-line-3);
   --nux-chip-shadow: none;
+  --nux-radius-md: 3px;
+  --nux-radius-lg: 4px;
+  --nux-radius-xl: 4px;
+  --nux-radius-2xl: 4px;
+  --nux-radius-pill: 4px;
+  --nux-composer-radius: 4px;
+}
+:root[data-agy-theme="paper"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-agent-bubble {
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--p-line);
+}
+:root[data-agy-theme="paper"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-teammate-bubble {
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--p-line-2);
+}
+:root[data-agy-theme="paper"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-send-button:not(:disabled) {
+  box-shadow: none;
+}
+:root[data-agy-theme="paper"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-sidebar-row[data-selected="true"] {
+  background: var(--p-select);
+  --row-bg: var(--p-select) !important;
+  box-shadow: none;
+}
+:root[data-agy-theme="paper"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-sidebar-raised {
+  background: var(--p-raised);
+  box-shadow: inset 0 0 0 1px var(--p-line-2);
+}
+:root[data-agy-theme="paper"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-sidebar-raised:hover {
+  background: var(--p-select);
+  box-shadow: inset 0 0 0 1px var(--p-line-3);
+}
+:root[data-agy-theme="paper"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) [data-slot="toggle-group"] {
+  background: var(--p-inset);
+  border-color: var(--p-line-2);
+  box-shadow: none;
+}
+:root[data-agy-theme="paper"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) [data-slot="toggle-group"] > button[data-pressed] {
+  background: var(--p-primary);
+  color: var(--p-primary-ink);
+  box-shadow: none;
 }
 
 /* 10 — Main Reading Panel & Book Layout */
@@ -152,12 +192,13 @@ webview[style*="opacity: 0.005"] {
 }
 
 /* 40 — User Message Bubble: Stark Monochrome Index Card */
-:root[data-agy-theme="paper"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .agy-user-bubble-frame {
+:root[data-agy-theme="paper"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-user-bubble-frame {
   padding: 0;
   background: transparent;
   border-radius: 4px;
 }
-:root[data-agy-theme="paper"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .agy-user-bubble {
+:root[data-agy-theme="paper"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-user-bubble,
+:root[data-agy-theme="paper"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-user-bubble.agy-user-bubble-tinted {
   background: var(--p-raised);
   color: var(--p-text-max);
   border: 1px solid var(--p-line-2);
@@ -170,17 +211,19 @@ webview[style*="opacity: 0.005"] {
 }
 
 /* 50 — Composer: Crisp E-Writer Text Pad */
-:root[data-agy-theme="paper"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .surface-composer {
+:root[data-agy-theme="paper"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .surface-composer,
+:root[data-agy-theme="paper"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-floating-composer-pill.surface-composer,
+:root[data-agy-theme="paper"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-floating-composer-expanded .surface-composer {
   padding: 1px;
   background: var(--p-line-2);
   border-radius: 6px;
   box-shadow: none;
   transition: background-color 0.1s ease;
 }
-:root[data-agy-theme="paper"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .surface-composer:focus-within {
+:root[data-agy-theme="paper"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .surface-composer:focus-within {
   background: var(--p-text-max);
 }
-:root[data-agy-theme="paper"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .surface-composer > .surface-composer-card {
+:root[data-agy-theme="paper"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .surface-composer > .surface-composer-card {
   background: var(--p-raised);
   border-radius: 5px;
   backdrop-filter: none;
@@ -216,7 +259,7 @@ webview[style*="opacity: 0.005"] {
 }
 
 /* 70 — Menus & Overlays: Clean Monochrome Card */
-:root[data-agy-theme="paper"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .agy-overlay[role="menu"] {
+:root[data-agy-theme="paper"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-overlay[role="menu"] {
   background: var(--p-raised);
   border-radius: 6px;
   border: 1px solid var(--p-line-2);
@@ -267,11 +310,11 @@ webview[style*="opacity: 0.005"] {
 :root[data-agy-theme="paper"] .settings-modal-backdrop {
   background: rgb(0 0 0 / 0.45);
 }
-:root[data-agy-theme="paper"] .agy-dialog > button[aria-label="Close"] {
+:root[data-agy-theme="paper"] .agy-dialog > button:is([aria-label="Close"], .no-focus-ring, .absolute) {
   border-radius: 0 !important;
   color: var(--p-text);
 }
-:root[data-agy-theme="paper"] .agy-dialog > button[aria-label="Close"]:hover {
+:root[data-agy-theme="paper"] .agy-dialog > button:is([aria-label="Close"], .no-focus-ring, .absolute):hover {
   background: var(--p-primary);
   color: var(--p-primary-ink);
 }
@@ -570,6 +613,7 @@ webview[style*="opacity: 0.005"] {
   border-radius: 0;
   background: var(--p-text-2);
   box-shadow: none !important;
+  translate: none !important;
   transform: translateX(2px) !important;
   transition: none;   /* e-ink: no in-between frames */
 }
@@ -627,11 +671,11 @@ webview[style*="opacity: 0.005"] {
   --tw-inset-shadow: inset 0 -2px 0 var(--p-text-max);
   outline: none;
 }
-:root[data-agy-theme="paper"] .agy-dialog button[aria-label="Show Remote Control QR code"] {
+:root[data-agy-theme="paper"] .agy-dialog :is(button[aria-label="Show Remote Control QR code"], #remote-control-device-name button.h-24.w-24) {
   border-color: var(--p-line-3);
   border-radius: 0;
 }
-:root[data-agy-theme="paper"] .agy-dialog button[aria-label$="color picker"] {
+:root[data-agy-theme="paper"] .agy-dialog :is(button[aria-label$="color picker"], [id^="theme-light-"] button[style*="background"], [id^="theme-dark-"] button[style*="background"]) {
   border-color: var(--p-text);
   border-radius: 0;
 }
@@ -859,6 +903,69 @@ webview[style*="opacity: 0.005"] {
   border-color: var(--p-line-3) !important;
 }
 
+
+/* 85 — Overview & Recent Desktop UI */
+:root[data-agy-theme="paper"] [data-testid="overview-panel-host-gutter"]:not(:has(> [data-layout="cards"])),
+:root[data-agy-theme="paper"] [data-testid="overview-panel-host-sibling"]:not(:has(> [data-layout="cards"])),
+:root[data-agy-theme="paper"] [data-testid="overview-panel-host-overlay"]:not(:has(> [data-layout="cards"])),
+:root[data-agy-theme="paper"] [data-testid="battle-overview-dropdown"] {
+  border-color: var(--p-line-2);
+  border-radius: 4px;
+  background: var(--p-raised);
+  box-shadow: none;
+}
+:root[data-agy-theme="paper"] [data-testid="overview-panel-host-header"]:has(> *),
+:root[data-agy-theme="paper"] [data-testid="overview-panel-overview-card"],
+:root[data-agy-theme="paper"] [data-layout="cards"] [data-testid^="overview-accumulated-section-"] {
+  border-color: var(--p-line-2);
+  border-radius: 4px;
+  background: var(--p-raised);
+  box-shadow: none;
+}
+:root[data-agy-theme="paper"] [data-testid^="overview-panel-row-"],
+:root[data-agy-theme="paper"] [data-testid^="accumulated-item-"] {
+  border-radius: 2px;
+}
+:root[data-agy-theme="paper"] [data-testid^="overview-panel-row-"]:hover,
+:root[data-agy-theme="paper"] [data-testid^="accumulated-item-"]:hover {
+  background: var(--p-select);
+  color: var(--p-text-max);
+}
+:root[data-agy-theme="paper"] [data-testid^="overview-accumulated-section-"] span.rounded-full {
+  background: var(--p-high);
+  color: var(--p-text-max);
+  border: 1px solid var(--p-line);
+  border-radius: 2px;
+  opacity: 1;
+}
+:root[data-agy-theme="paper"] [data-testid="bottom-terminal-panel"] {
+  border-top-color: var(--p-line-2);
+}
+:root[data-agy-theme="paper"] [data-testid="bottom-terminal-panel-sidebar"] {
+  border-left-color: var(--p-line-2);
+  background: var(--p-window);
+}
+:root[data-agy-theme="paper"] [data-testid="webview-download-drawer"] > .border-b,
+:root[data-agy-theme="paper"] [data-testid="customization-card"] {
+  border-color: var(--p-line-2);
+}
+:root[data-agy-theme="paper"] [data-testid="auto-locale-butter-bar"],
+:root[data-agy-theme="paper"] [data-testid="workspace-trust-restricted-banner"],
+:root[data-agy-theme="paper"] [data-testid="voice-mic-warning"] {
+  border-color: var(--p-line-2);
+  border-radius: 2px;
+  background: var(--p-raised);
+  color: var(--p-text);
+  box-shadow: none;
+}
+:root[data-agy-theme="paper"] [data-testid="webview-prompt-card"],
+:root[data-agy-theme="paper"] [data-testid="webview-device-chooser-bubble"],
+:root[data-agy-theme="paper"] [data-testid="voice-dock-composer"] > div {
+  border-color: var(--p-line-2);
+  border-radius: 2px;
+  background: var(--p-panel);
+  box-shadow: none;
+}
 
 /* 90 — Swarm and other sidecar panes: themes/frames/paper.css. They are
    cross-origin frames; frame-host.js loads that stylesheet inside them. */

@@ -55,7 +55,7 @@ for (const m of css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
 }
 // Roboto is registered by theme-host.js from the bundled woff2; fall back to
 // the system UI font if it ever fails to load.
-tokens.set('--md-sys-typescale-font-family', `'Roboto', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif`);
+tokens.set('--md-sys-typescale-font-family', `'Roboto', 'Noto Sans SC', 'Microsoft YaHei UI', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif`);
 
 // 2) Expressive schemes per seed, dark then light
 const scheme = (hex, dark) => Object.entries(generateM3Scheme(hex, dark, 'expressive'))

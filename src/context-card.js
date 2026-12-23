@@ -22,9 +22,63 @@
 // Warnings at 80% and 95% of the window: one quiet line under the summary.
 function agyContextCard() {
   const WINDOWS = [[/^gemini/i, 512000], [/^claude/i, 200000], [/gpt-oss/i, 131072]];
-  const LEVELS = [[0.95, 'critical', 'The context window is almost full.'],
-    [0.8, 'warn', 'The context window is filling up.']];
-  const GROUP_NAMES = { 1: 'System prompt', 2: 'Tools', 3: 'Rules', 4: 'MCP tools', 5: 'Skills', 6: 'Subagents', 7: 'Messages', 8: 'Workflows', 9: 'Plugins', 10: 'Flows' };
+  const getLocale = () => {
+    try { return String(window.chrome?.i18n?.getUILanguage?.() || document.documentElement?.lang || '').toLowerCase(); }
+    catch { return String(document.documentElement?.lang || '').toLowerCase(); }
+  };
+  const isZh = () => getLocale().startsWith('zh');
+  const isZhHant = () => /^zh[-_](tw|hk|mo|hant)/.test(getLocale());
+  function copy() {
+    if (isZhHant()) {
+      return {
+        title: '上下文', ariaSection: '上下文視窗', ariaMeter: '已用上下文',
+        noReply: '暫無模型回覆',
+        usedOf: (u, w) => `已用 ${u} / ${w} tokens`,
+        usedOnly: (u) => `已用 ${u} tokens`,
+        warn: '上下文視窗即將用滿。',
+        critical: '上下文視窗接近上限。',
+        convSystem: '對話與系統',
+        free: '剩餘空間',
+        thisConv: '目前對話',
+        thisConvFrom: (n) => `目前對話（自第 ${n} 步起統計）`,
+        units: { i: '輸入', o: '輸出', c: '快取' },
+        more: (n) => `另有 ${n} 項`,
+        groups: { 1: '系統提示詞', 2: '工具', 3: '規則', 4: 'MCP 工具', 5: '技能', 6: '子代理', 7: '訊息', 8: '工作流程', 9: '外掛', 10: '流程' },
+      };
+    }
+    if (isZh()) {
+      return {
+        title: '上下文', ariaSection: '上下文窗口', ariaMeter: '已用上下文',
+        noReply: '暂无模型回复',
+        usedOf: (u, w) => `已用 ${u} / ${w} tokens`,
+        usedOnly: (u) => `已用 ${u} tokens`,
+        warn: '上下文窗口即将用满。',
+        critical: '上下文窗口接近上限。',
+        convSystem: '对话与系统',
+        free: '剩余空间',
+        thisConv: '当前对话',
+        thisConvFrom: (n) => `当前对话（自第 ${n} 步起统计）`,
+        units: { i: '输入', o: '输出', c: '缓存' },
+        more: (n) => `另有 ${n} 项`,
+        groups: { 1: '系统提示词', 2: '工具', 3: '规则', 4: 'MCP 工具', 5: '技能', 6: '子代理', 7: '消息', 8: '工作流', 9: '插件', 10: '流程' },
+      };
+    }
+    return {
+      title: 'Context', ariaSection: 'Context window', ariaMeter: 'Context used',
+      noReply: 'No model response yet',
+      usedOf: (u, w) => `${u} of ${w} tokens used`,
+      usedOnly: (u) => `${u} tokens used`,
+      warn: 'The context window is filling up.',
+      critical: 'The context window is almost full.',
+      convSystem: 'Conversation & system',
+      free: 'Free space',
+      thisConv: 'This conversation',
+      thisConvFrom: (n) => `This conversation, counted from step ${n}`,
+      units: { i: 'in', o: 'out', c: 'cache' },
+      more: (n) => `and ${n} more`,
+      groups: { 1: 'System prompt', 2: 'Tools', 3: 'Rules', 4: 'MCP tools', 5: 'Skills', 6: 'Subagents', 7: 'Messages', 8: 'Workflows', 9: 'Plugins', 10: 'Flows' },
+    };
+  }
   const GROUP_KINDS = { 3: 'rules', 4: 'mcp', 5: 'skills' };
   const color = (kind) => `var(--k-${kind})`;
 
@@ -149,7 +203,7 @@ function agyContextCard() {
         base = (r.customizationTokenBase?.groups ?? [])
           .map((g) => ({
             type: g.type,
-            name: GROUP_NAMES[g.type] || g.name,
+            name: g.name,
             tokens: num(g.numTokens),
             children: (g.children ?? []).map((c) => ({ name: c.name, tokens: num(c.numTokens) })).sort((a, b) => b.tokens - a.tokens),
           }))
@@ -165,7 +219,7 @@ function agyContextCard() {
 
   // ---- View -------------------------------------------------------------------
   let hostEl = null, shadow = null, state = null, signature = '';
-  let open = true;
+  let open = false;
   const openGroups = new Set();
 
   function mount() {
@@ -188,8 +242,18 @@ function agyContextCard() {
              ========================================================================= */
           .body, .kids { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 300ms cubic-bezier(0.2, 0, 0, 1); }
           .body[hidden], .kids[hidden] { display: grid; grid-template-rows: 0fr; }
-          .clip { min-height: 0; overflow: hidden; }
-          [hidden] > .clip { visibility: hidden; transition: visibility 0s 300ms; }
+          .clip { min-height: 0; overflow: hidden; opacity: 1; transition: opacity 160ms ease; }
+          [hidden] > .clip { opacity: 0; visibility: hidden; transition: opacity 110ms ease, visibility 0s 300ms; }
+          :host-context([data-agy-theme="md3e"]) .body,
+          :host-context([data-agy-theme="md3e"]) .kids {
+            transition: grid-template-rows var(--md-sys-motion-spatial-medium-duration, 450ms) var(--md-sys-motion-spatial-medium-easing, cubic-bezier(0.2, 0, 0, 1));
+          }
+          :host-context([data-agy-theme="md3e"]) .clip {
+            transition: opacity var(--md-sys-motion-effect-fast-duration, 180ms) var(--md-sys-motion-effect-fast-easing, ease-out);
+          }
+          :host-context([data-agy-theme="md3e"]) [hidden] > .clip {
+            transition: opacity 110ms ease-out, visibility 0s 450ms;
+          }
           ul { list-style: none; margin: 0; padding: 2px 0 0; }
           .status[hidden], .total[hidden] { display: none; }
           .total-value { font-variant-numeric: tabular-nums; }
@@ -205,7 +269,7 @@ function agyContextCard() {
              ========================================================================= */
           :host-context(:root:not([data-agy-theme="md3e"])) {
             color: var(--foreground, #dcdcde);
-            font-family: var(--font-sans, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif);
+            font-family: var(--font-sans, "Segoe UI Variable Text", "Segoe UI", "Noto Sans SC", "Microsoft YaHei UI", system-ui, sans-serif);
             /* Matte's own tokens (matte.css, light and dark), with its dark
                values as fallbacks for any other non-MD3E theme */
             --k-conversation: var(--m-text, #dcdcde);
@@ -304,8 +368,9 @@ function agyContextCard() {
              MD3E THEME STYLING (Expressive tonal container, pill shapes, spring motion)
              ========================================================================= */
           :host-context([data-agy-theme="md3e"]) {
+            padding: 4px 4px 8px;
             color: var(--md-sys-color-on-surface, var(--foreground));
-            font-family: var(--font-sans, "Roboto Variable", Roboto, sans-serif);
+            font-family: var(--md-sys-typescale-font-family, var(--font-sans, "Roboto", "Noto Sans SC", sans-serif));
             /* tonal roles that stay apart in every seed (primary and
                primary-container are near twins in the expressive schemes) */
             --k-conversation: var(--md-sys-color-primary);
@@ -315,28 +380,37 @@ function agyContextCard() {
             --k-other: var(--md-sys-color-outline-variant);
             --k-free: var(--md-sys-color-secondary-container);   /* the M3 progress track */
           }
+          :host-context([data-agy-theme="md3e"]) section {
+            padding: 8px 6px 6px;
+            border-radius: var(--md-sys-shape-corner-large, 16px);
+            background: var(--md-sys-color-surface-container, var(--card));
+          }
           /* the Rounded symbol, as md3e-icons.css does for the app's own icons */
           :host-context([data-agy-theme="md3e"]) svg path {
             d: path("M522 -480 358 -644Q347 -655 347 -670Q347 -684 358 -695Q369 -706 384 -706Q398 -706 409 -695L599 -505Q604 -500 606 -494Q609 -487 609 -480Q609 -473 606 -466Q604 -460 599 -455L409 -265Q398 -254 384 -254Q370 -255 359 -266Q348 -277 348 -292Q348 -306 359 -317Z");
           }
           :host-context([data-agy-theme="md3e"]) .head {
-            display: flex; align-items: center; gap: 6px; width: 100%; min-height: 28px; padding: 4px 8px;
+            display: flex; align-items: center; gap: 8px; width: 100%; min-height: 30px; padding: 3px 8px;
             border-radius: var(--md-sys-shape-corner-full, 14px);
-            font: var(--md-sys-typescale-label-medium, 500 12px/16px Roboto, sans-serif);
+            font: var(--md-sys-typescale-label-large, 500 13px/18px Roboto, sans-serif);
             cursor: pointer;
-            transition: background-color 15ms linear;
+            transition: background-color 15ms linear, border-radius var(--md-fast, 300ms);
           }
           :host-context([data-agy-theme="md3e"]) .head:hover, :host-context([data-agy-theme="md3e"]) .row[aria-expanded]:hover {
             background: color-mix(in srgb, currentColor 8%, transparent);
           }
+          :host-context([data-agy-theme="md3e"]) .head:active, :host-context([data-agy-theme="md3e"]) .row[aria-expanded]:active {
+            background: color-mix(in srgb, currentColor 12%, transparent);
+            border-radius: 10px;
+          }
           :host-context([data-agy-theme="md3e"]) .title {
-            color: var(--md-sys-color-on-surface-variant, var(--muted-foreground));
+            color: var(--md-sys-color-on-surface, var(--foreground));
           }
           :host-context([data-agy-theme="md3e"]) .chip {
             padding: 1px 8px; border-radius: var(--md-sys-shape-corner-full, 999px);
             background: var(--md-sys-color-secondary-container, var(--border));
             color: var(--md-sys-color-on-secondary-container, inherit);
-            font-size: 11px; line-height: 16px; font-variant-numeric: tabular-nums;
+            font-size: 11px; font-weight: 600; line-height: 16px; font-variant-numeric: tabular-nums;
             transition: background-color var(--md-color-fast, 150ms), color var(--md-color-fast, 150ms), border-radius var(--md-fast, 300ms);
           }
           /* Warnings: tertiary at 80%, error at 95%; the chip also changes
@@ -354,7 +428,7 @@ function agyContextCard() {
           }
           :host-context([data-agy-theme="md3e"]) [data-level="critical"] .status { color: var(--md-sys-color-error); }
           :host-context([data-agy-theme="md3e"]) [data-level="critical"] .bar::after { background: var(--md-sys-color-error); }
-          :host-context([data-agy-theme="md3e"]) .total { padding: 6px 8px 8px; }
+          :host-context([data-agy-theme="md3e"]) .total { padding: 6px 8px 4px; display: flex; flex-direction: column; gap: 1px; }
           :host-context([data-agy-theme="md3e"]) .total-label {
             font: var(--md-sys-typescale-label-small, 500 11px/16px Roboto, sans-serif); color: var(--md-sys-color-on-surface-variant, var(--muted-foreground));
           }
@@ -369,11 +443,15 @@ function agyContextCard() {
           }
           :host-context([data-agy-theme="md3e"]) .head[aria-expanded="false"] svg { rotate: 0deg; }
           :host-context([data-agy-theme="md3e"]) .summary {
-            padding: 0 8px 8px; color: var(--md-sys-color-on-surface-variant, var(--muted-foreground));
+            padding: 2px 8px 6px; color: var(--md-sys-color-on-surface-variant, var(--muted-foreground));
             font: var(--md-sys-typescale-body-small, 400 12px/16px Roboto, sans-serif); font-variant-numeric: tabular-nums;
           }
           :host-context([data-agy-theme="md3e"]) .bar {
-            position: relative; display: flex; gap: 3px; height: 6px; margin: 0 8px 4px;
+            position: relative; display: flex; gap: 3px; height: 6px; margin: 2px 8px 4px;
+          }
+          :host-context([data-agy-theme="md3e"]) .body:not([hidden]) .legend {
+            margin-top: 6px; padding-top: 6px;
+            border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant, currentColor) 35%, transparent);
           }
           :host-context([data-agy-theme="md3e"]) .seg {
             flex: var(--v) 1 0; min-width: 3px; border-radius: 3px; background: var(--c);
@@ -390,7 +468,7 @@ function agyContextCard() {
             display: grid; grid-template-columns: 8px 1fr auto 44px 16px; align-items: center; gap: 8px;
             width: 100%; min-height: 28px; padding: 2px 8px; border-radius: var(--md-sys-shape-corner-full, 14px);
             font: var(--md-sys-typescale-body-small, 400 12px/16px Roboto, sans-serif); font-variant-numeric: tabular-nums;
-            transition: background-color 15ms linear;
+            transition: background-color 15ms linear, border-radius var(--md-fast, 300ms);
           }
           :host-context([data-agy-theme="md3e"]) .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
           :host-context([data-agy-theme="md3e"]) .n, :host-context([data-agy-theme="md3e"]) .p {
@@ -404,17 +482,26 @@ function agyContextCard() {
           :host-context([data-agy-theme="md3e"]) .row[aria-expanded="true"] svg { rotate: 90deg; }
           :host-context([data-agy-theme="md3e"]) .kids .row { grid-template-columns: 8px 1fr auto 44px 16px; min-height: 24px; opacity: 0.85; padding-left: 16px; }
           :host-context([data-agy-theme="md3e"]) .more { padding: 2px 8px 4px 32px; font-size: 11px; color: var(--md-sys-color-on-surface-variant, var(--muted-foreground)); }
+          :host-context([data-layout="cards"]):host-context(:root:not([data-agy-theme="md3e"])) {
+            padding: 6px; border-radius: 16px; border: 1px solid var(--border); background: var(--card);
+          }
+          :host-context([data-layout="cards"]):host-context([data-agy-theme="md3e"]) {
+            padding: 0;
+          }
+          :host-context([data-layout="cards"]):host-context([data-agy-theme="md3e"]) section {
+            padding: 8px; border-radius: var(--md-sys-shape-corner-large, 16px); background: var(--md-sys-color-surface-container-low);
+          }
         </style>
         <section aria-label="Context window" data-level="">
-          <button class="head" aria-expanded="true"><span class="title">Context</span><span class="chip" hidden></span>${CHEVRON}</button>
+          <button class="head" aria-expanded="false"><span class="title">Context</span><span class="chip" hidden></span>${CHEVRON}</button>
           <div class="summary"></div>
           <div class="status" role="status" hidden></div>
           <div class="bar" role="meter" aria-label="Context used" aria-valuemin="0" aria-valuemax="100"></div>
           <div class="total" hidden><div class="total-label"></div><div class="total-value"></div></div>
-          <div class="body"><div class="clip"><ul class="legend"></ul></div></div>
+          <div class="body" hidden><div class="clip"><ul class="legend"></ul></div></div>
         </section>`;
       state = {
-        section: shadow.querySelector('section'), head: shadow.querySelector('.head'), chip: shadow.querySelector('.chip'),
+        section: shadow.querySelector('section'), head: shadow.querySelector('.head'), title: shadow.querySelector('.title'), chip: shadow.querySelector('.chip'),
         summary: shadow.querySelector('.summary'), status: shadow.querySelector('.status'), bar: shadow.querySelector('.bar'),
         total: shadow.querySelector('.total'), totalLabel: shadow.querySelector('.total-label'), totalValue: shadow.querySelector('.total-value'),
         body: shadow.querySelector('.body'), legend: shadow.querySelector('.legend'),
@@ -451,35 +538,41 @@ function agyContextCard() {
   let last = null;
   function render() {
     if (!state || !last) return;
+    const t = copy();
+    const lang = getLocale();
     const { used, windowSize, total: conv } = last;
     const groups = base ?? [];
     const custom = groups.reduce((s, g) => s + g.tokens, 0);
     const parts = [];
-    if (used != null) parts.push({ id: 'conversation', name: 'Conversation & system', tokens: Math.max(0, used - custom), color: color('conversation') });
+    if (used != null) parts.push({ id: 'conversation', name: t.convSystem, tokens: Math.max(0, used - custom), color: color('conversation') });
     for (const g of groups) {
-      parts.push({ id: `g${g.type}`, name: g.name, tokens: g.tokens, color: color(GROUP_KINDS[g.type] || 'other'), children: g.children });
+      parts.push({ id: `g${g.type}`, name: t.groups[g.type] || g.name, tokens: g.tokens, color: color(GROUP_KINDS[g.type] || 'other'), children: g.children });
     }
     const total = windowSize || Math.max(used ?? 0, custom) || 1;
     const free = windowSize && used != null ? Math.max(0, windowSize - used) : null;
     const share = windowSize && used != null ? used / windowSize : null;
-    const [, level = '', message = ''] = (share != null && LEVELS.find(([at]) => share >= at)) || [];
+    const levels = [[0.95, 'critical', t.critical], [0.8, 'warn', t.warn]];
+    const [, level = '', message = ''] = (share != null && levels.find(([at]) => share >= at)) || [];
 
     const convText = conv && (conv.input || conv.output)
-      ? [`${fmt(conv.input)} in`, `${fmt(conv.output)} out`, conv.cache ? `${fmt(conv.cache)} cache` : ''].filter(Boolean).join(' · ')
+      ? [`${fmt(conv.input)} ${t.units.i}`, `${fmt(conv.output)} ${t.units.o}`, conv.cache ? `${fmt(conv.cache)} ${t.units.c}` : ''].filter(Boolean).join(' · ')
       : '';
-    const convLabel = conv?.from > 0 ? `This conversation, counted from step ${conv.from.toLocaleString('en-US')}` : 'This conversation';
+    const convLabel = conv?.from > 0 ? t.thisConvFrom(conv.from.toLocaleString('en-US')) : t.thisConv;
 
-    const sig = JSON.stringify([used, windowSize, convText, convLabel, parts.map((p) => [p.id, p.tokens]), [...openGroups]]);
+    const sig = JSON.stringify([lang, used, windowSize, convText, convLabel, parts.map((p) => [p.id, p.tokens]), [...openGroups]]);
     if (sig === signature) return;
     signature = sig;
 
     hostEl.hidden = used == null && !groups.length;
+    state.section.setAttribute('aria-label', t.ariaSection);
+    state.bar.setAttribute('aria-label', t.ariaMeter);
+    state.title.textContent = t.title;
     state.section.dataset.level = level;
     state.chip.hidden = share == null;
     state.chip.textContent = share != null ? pct(used, windowSize) : '';
     state.summary.textContent = used == null
-      ? 'No model response yet'
-      : windowSize ? `${fmt(used)} of ${fmt(windowSize)} tokens used` : `${fmt(used)} tokens used`;
+      ? t.noReply
+      : windowSize ? t.usedOf(fmt(used), fmt(windowSize)) : t.usedOnly(fmt(used));
     state.status.hidden = !message;
     state.status.textContent = message;
     state.total.hidden = !convText;
@@ -507,10 +600,10 @@ function agyContextCard() {
         const share = pct(p.tokens, total);
         if (!p.children?.length) return `<li>${row(p.color, p.name, p.tokens, share)}</li>`;
         const kids = p.children.slice(0, 8).map((c) => row(p.color, c.name, c.tokens, pct(c.tokens, total))).join('');
-        const more = p.children.length > 8 ? `<div class="more">and ${p.children.length - 8} more</div>` : '';
-        return `<li>${row(p.color, p.name, p.tokens, share, p.name)}<div class="kids"${openGroups.has(p.name) ? '' : ' hidden'}><div class="clip">${kids}${more}</div></div></li>`;
+        const more = p.children.length > 8 ? `<div class="more">${esc(t.more(p.children.length - 8))}</div>` : '';
+        return `<li>${row(p.color, p.name, p.tokens, share, p.id)}<div class="kids"${openGroups.has(p.id) ? '' : ' hidden'}><div class="clip">${kids}${more}</div></div></li>`;
       }),
-      free != null ? `<li>${row(color('free'), 'Free space', free, pct(free, total))}</li>` : '',
+      free != null ? `<li>${row(color('free'), t.free, free, pct(free, total))}</li>` : '',
     ].join('');
   }
 

@@ -11,12 +11,39 @@
 // and of Copy code. Themes color them through --agy-lineno.
 function agyCodeTools() {
   const COOKIE = 'agy-code';
-  const COPY = 'button[aria-label="Copy code"], button[aria-label="Copied"]';
+  const getLocale = () => {
+    try { return String(window.chrome?.i18n?.getUILanguage?.() || document.documentElement?.lang || '').toLowerCase(); }
+    catch { return String(document.documentElement?.lang || '').toLowerCase(); }
+  };
+  const isZh = () => getLocale().startsWith('zh');
+  const isZhHant = () => /^zh[-_](tw|hk|mo|hant)/.test(getLocale());
+  const toolLabel = (key) => {
+    if (isZhHant()) return key === 'wrap' ? '自動換行' : '顯示行號';
+    if (isZh()) return key === 'wrap' ? '自动换行' : '显示行号';
+    return key === 'wrap' ? 'Wrap lines' : 'Line numbers';
+  };
+  // Match Copy code button in any locale: exact i18n message, English fallback,
+  // or structural code-block header right-side action group
+  function copySelector() {
+    const labels = new Set(['Copy code', 'Copied', '复制代码', '已复制', '複製程式碼', '已複製']);
+    try {
+      const gm = window.chrome?.i18n?.getMessage;
+      if (gm) {
+        const a = gm('8953090071380534023');
+        const b = gm('5830180283088614777');
+        if (a) labels.add(a);
+        if (b) labels.add(b);
+      }
+    } catch {}
+    const byLabel = [...labels].map((s) => `button[aria-label="${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"]`);
+    byLabel.push('.min-h-7.border-b.border-border > .justify-end > button:last-of-type');
+    return byLabel.join(', ');
+  }
   const BUTTON_CLASSES = 'appearance-none bg-transparent border-0 p-0 cursor-pointer text-secondary-foreground hover:text-foreground transition-colors';
   const TOOLS = [
-    { key: 'wrap', label: 'Wrap lines', on: (p) => !p.nowrap,   // wrap_text
+    { key: 'wrap', on: (p) => !p.nowrap,   // wrap_text
       icon: 'M570 -192 432 -330 570 -468 621 -417 569 -366H672Q702 -366 723 -387Q744 -408 744 -438Q744 -468 723 -489Q702 -510 672 -510H192V-582H672Q732 -582 774 -540Q816 -498 816 -438Q816 -378 774 -336Q732 -294 672 -294H570L621 -243ZM192 -294V-366H384V-294ZM192 -726V-798H768V-726Z' },
-    { key: 'lines', label: 'Line numbers', on: (p) => p.lines,   // format_list_numbered
+    { key: 'lines', on: (p) => p.lines,   // format_list_numbered
       icon: 'M144 -144V-192H240V-216H192V-264H240V-288H144V-336H264Q274 -336 281 -329Q288 -322 288 -312V-264Q288 -254 281 -247Q274 -240 264 -240Q274 -240 281 -233Q288 -226 288 -216V-168Q288 -158 281 -151Q274 -144 264 -144ZM144 -384V-480Q144 -490 151 -497Q158 -504 168 -504H240V-528H144V-576H264Q274 -576 281 -569Q288 -562 288 -552V-480Q288 -470 281 -463Q274 -456 264 -456H192V-432H288V-384ZM192 -624V-768H144V-816H240V-624ZM360 -240V-312H816V-240ZM360 -444V-516H816V-444ZM360 -648V-720H816V-648Z' },
   ];
 
@@ -54,7 +81,10 @@ function agyCodeTools() {
     root.toggleAttribute('data-agy-code-lines', pref.lines);
     for (const b of document.querySelectorAll('.agy-code-tool')) {
       const tool = TOOLS.find((t) => t.key === b.dataset.tool);
+      const lbl = toolLabel(tool.key);
       b.setAttribute('aria-pressed', String(tool.on(pref)));
+      b.setAttribute('aria-label', lbl);
+      b.title = lbl;
     }
   }
   function toggle(key) {
@@ -70,15 +100,18 @@ function agyCodeTools() {
   // ---- The buttons --------------------------------------------------------------
   // Header markup: block > [header > [language, buttons…], body]
   function decorate(copy) {
+    if (!copy || copy.classList.contains('agy-code-tool')) return;
     const group = copy.parentElement, header = group?.parentElement, block = header?.parentElement;
-    if (!block || !header.nextElementSibling || group.querySelector(':scope > .agy-code-tool')) return;
+    if (!block || !header.nextElementSibling || !header.classList.contains('border-b') || group.querySelector(':scope > .agy-code-tool')) return;
     block.classList.add('agy-code');
     for (const tool of TOOLS) {
       const b = document.createElement('button');
+      const lbl = toolLabel(tool.key);
       b.type = 'button';
       b.className = `${BUTTON_CLASSES} agy-code-tool`;
       b.dataset.tool = tool.key;
-      b.setAttribute('aria-label', tool.label);
+      b.setAttribute('aria-label', lbl);
+      b.title = lbl;
       b.setAttribute('aria-pressed', String(tool.on(pref)));
       b.innerHTML = `<svg viewBox="0 -960 960 960" fill="currentColor" class="h-3.5 w-3.5" aria-hidden="true"><path d="${tool.icon}"></path></svg>`;
       b.addEventListener('click', (e) => {
@@ -90,15 +123,16 @@ function agyCodeTools() {
   }
 
   // Code blocks mount with their message: look inside what the transcript
-  // adds, and rescan it every 2s for a replaced viewport
+  // adds, and rescan it every 10s for a replaced viewport
   let viewport = null, observer = null;
   function onMutations(records) {
     try {
+      const sel = copySelector();
       for (const r of records) {
         for (const n of r.addedNodes) {
           if (n.nodeType !== 1 || n.classList.contains('agy-code-tool')) continue;
-          if (n.matches(COPY)) decorate(n);
-          else n.querySelectorAll(COPY).forEach(decorate);
+          if (n.matches(sel)) decorate(n);
+          else n.querySelectorAll(sel).forEach(decorate);
         }
       }
     } catch {
@@ -116,7 +150,8 @@ function agyCodeTools() {
         observer.observe(vp, { childList: true, subtree: true });
       }
     }
-    viewport?.querySelectorAll(COPY).forEach(decorate);
+    apply();
+    viewport?.querySelectorAll(copySelector()).forEach(decorate);
   }
 
   apply();

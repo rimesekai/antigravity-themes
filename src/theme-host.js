@@ -11,7 +11,7 @@ function agyThemeHost(bundle) {
   // Bump when this file's code changes. A same-version host only takes the
   // new bundle; an older one would keep running its old code through
   // update(), so it is disposed and replaced (same task: no flash).
-  const HOST_VERSION = 31;   // also bump when a module it starts (context-card, turn-tokens, loading-/progress-indicator, quota rings, code-tools) changes: the host starts them once
+  const HOST_VERSION = 35;   // also bump when a module it starts (context-card, turn-tokens, loading-/progress-indicator, quota rings, code-tools) changes: the host starts them once
   // Sidecar frames (plugin://) have their own host, frame-host.js: this one
   // is the window's
   if (location.protocol === 'plugin:') return null;
@@ -35,6 +35,23 @@ function agyThemeHost(bundle) {
 
   let options = new Map();
   let current = null;
+
+  // Follow Antigravity's own UI language (2.43+ sets <html lang="..."> and chrome.i18n)
+  const getLocale = () => {
+    try {
+      return String(window.chrome?.i18n?.getUILanguage?.() || document.documentElement?.lang || '').toLowerCase();
+    } catch {
+      return String(document.documentElement?.lang || '').toLowerCase();
+    }
+  };
+  const isZh = () => getLocale().startsWith('zh');
+  const isZhHant = () => /^zh[-_](tw|hk|mo|hant)/.test(getLocale());
+  const uiText = () => (isZhHant()
+    ? { theme: '主題', next: '下一個主題', hint: 'Ctrl+Shift+F12：切換下一個主題', appMenu: '應用程式選單', menu: '選單', defaultName: 'Antigravity（預設）' }
+    : isZh()
+      ? { theme: '主题', next: '下一个主题', hint: 'Ctrl+Shift+F12：切换下一个主题', appMenu: '应用菜单', menu: '菜单', defaultName: 'Antigravity（默认）' }
+      : { theme: 'Theme', next: 'Next theme', hint: 'Ctrl+Shift+F12: next theme', appMenu: 'Application menu', menu: 'Menu', defaultName: null });
+  const optionLabel = (o) => (o.key === 'antigravity' && uiText().defaultName ? uiText().defaultName : o.name);
 
   // Fonts come as bytes and are registered with the FontFace API: no
   // network fetch, no CSP font-src, and no 300 KB data URI in the CSS text.
@@ -154,6 +171,22 @@ function agyThemeHost(bundle) {
     else modeObserver.observe(target, { childList: true });   // until <body> exists
   }
 
+  // Re-localize our menu and rebuild the MD3E app menu when Antigravity switches UI language
+  let lastLang = '';
+  const langObserver = new MutationObserver(() => {
+    const nextLang = getLocale();
+    if (nextLang === lastLang) return;
+    lastLang = nextLang;
+    renderMenu();
+    appMenuBuilt = false;
+    if (appMenu) buildAppMenu(true);
+    requestAnimationFrame(() => position());
+  });
+  if (document.documentElement) {
+    lastLang = getLocale();
+    langObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  }
+
   function apply() {
     const root = document.documentElement;
     if (!root || !current) return;
@@ -269,7 +302,7 @@ function agyThemeHost(bundle) {
       <style>
         :host {
           all: initial;
-          font-family: var(--font-sans, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif);
+          font-family: var(--font-sans, "Segoe UI Variable Text", "Segoe UI", "Noto Sans SC", "Microsoft YaHei UI", system-ui, sans-serif);
           font-size: 13px;
         }
         button, [role="menuitemradio"] { -webkit-app-region: no-drag; }
@@ -397,6 +430,14 @@ function agyThemeHost(bundle) {
 
   function renderMenu() {
     if (!menu) return;
+    const t = uiText();
+    if (trigger) trigger.textContent = t.theme;
+    menu.setAttribute('aria-label', t.theme);
+    if (appMenu) appMenu.setAttribute('label', t.appMenu);
+    if (appTrigger) {
+      appTrigger.setAttribute('aria-label', t.appMenu);
+      appTrigger.title = t.menu;
+    }
     menu.innerHTML = '';
     // Standalone options
     for (const o of options.values()) {
@@ -408,7 +449,7 @@ function agyThemeHost(bundle) {
       item.dataset.key = o.key;
       item.innerHTML = '<span class="swatch"></span><span class="name"></span><span class="check">✓</span>';
       item.querySelector('.swatch').style.background = o.swatch || 'transparent';
-      item.querySelector('.name').textContent = o.name;
+      item.querySelector('.name').textContent = optionLabel(o);
       menu.appendChild(item);
     }
     // Group MD3E into single entry with submenu flyout
@@ -437,7 +478,7 @@ function agyThemeHost(bundle) {
         item.dataset.key = o.key;
         item.innerHTML = '<span class="swatch"></span><span class="name"></span><span class="check">✓</span>';
         item.querySelector('.swatch').style.background = o.swatch || 'transparent';
-        item.querySelector('.name').textContent = o.name;
+        item.querySelector('.name').textContent = optionLabel(o);
         flyout.appendChild(item);
       }
       subWrapper.appendChild(flyout);
@@ -445,7 +486,7 @@ function agyThemeHost(bundle) {
     }
     const hint = document.createElement('div');
     hint.className = 'hint';
-    hint.textContent = 'Ctrl+Shift+F12: next theme';
+    hint.textContent = t.hint;
     menu.appendChild(hint);
   }
 
@@ -467,8 +508,25 @@ function agyThemeHost(bundle) {
     select_window: 'M168 -96Q138 -96 117 -117Q96 -138 96 -168V-504Q96 -534 117 -555Q138 -576 168 -576H240V-792Q240 -822 261 -843Q282 -864 312 -864H792Q822 -864 843 -843Q864 -822 864 -792V-456Q864 -426 843 -405Q822 -384 792 -384H720V-168Q720 -138 699 -117Q678 -96 648 -96ZM168 -168H648Q648 -168 648 -168Q648 -168 648 -168V-432H168V-168Q168 -168 168 -168Q168 -168 168 -168ZM720 -456H792Q792 -456 792 -456Q792 -456 792 -456V-720H312V-576H648Q678 -576 699 -555Q720 -534 720 -504Z',
     palette: 'M480 -96Q401 -96 331 -126Q261 -156 208 -208Q156 -261 126 -331Q96 -401 96 -480Q96 -560 126 -630Q157 -699 210 -752Q264 -804 336 -834Q407 -864 488 -864Q566 -864 634 -837Q703 -810 754 -763Q805 -716 834 -653Q864 -590 864 -518Q864 -422 797 -355Q730 -288 634 -288H566Q558 -288 552 -283Q546 -278 546 -270Q546 -255 561 -245Q576 -235 576 -192Q576 -155 549 -126Q522 -96 480 -96ZM264 -444Q289 -444 306 -462Q324 -479 324 -504Q324 -529 306 -546Q289 -564 264 -564Q239 -564 222 -546Q204 -529 204 -504Q204 -479 222 -462Q239 -444 264 -444ZM384 -588Q409 -588 426 -606Q444 -623 444 -648Q444 -673 426 -690Q409 -708 384 -708Q359 -708 342 -690Q324 -673 324 -648Q324 -623 342 -606Q359 -588 384 -588ZM576 -588Q601 -588 618 -606Q636 -623 636 -648Q636 -673 618 -690Q601 -708 576 -708Q551 -708 534 -690Q516 -673 516 -648Q516 -623 534 -606Q551 -588 576 -588ZM696 -444Q721 -444 738 -462Q756 -479 756 -504Q756 -529 738 -546Q721 -564 696 -564Q671 -564 654 -546Q636 -529 636 -504Q636 -479 654 -462Q671 -444 696 -444ZM480 -168Q491 -168 498 -176Q504 -185 504 -192Q504 -208 489 -220Q474 -232 474 -270Q474 -308 500 -334Q527 -360 565 -360H634Q700 -360 746 -406Q792 -452 792 -518Q792 -633 704 -712Q615 -792 488 -792Q354 -792 261 -701Q168 -610 168 -480Q168 -350 259 -259Q350 -168 480 -168Z',
   };
-  // the first menu is the product's own (its title is the app name)
-  const MENU_GLYPHS = { Workspace: 'workspaces', View: 'visibility', Window: 'select_window' };
+  // the first menu is the product's own (its title is the app name); resolve
+  // glyphs by localized title or fixed menu bar order so icons stay right in all 32 locales
+  const MENU_GLYPHS = {
+    Workspace: 'workspaces', '工作区': 'workspaces', '工作區': 'workspaces',
+    View: 'visibility', '视图': 'visibility', '檢視': 'visibility',
+    Window: 'select_window', '窗口': 'select_window', '視窗': 'select_window',
+  };
+  const MENU_GLYPH_BY_INDEX = ['info', 'workspaces', 'visibility', 'select_window'];
+  function menuGlyphFor(title, index) {
+    if (MENU_GLYPHS[title]) return MENU_GLYPHS[title];
+    try {
+      const gm = window.chrome?.i18n?.getMessage;
+      if (gm) {
+        if (title === gm('937542725436598543')) return 'visibility';
+        if (title === gm('1753765076285262843')) return 'select_window';
+      }
+    } catch {}
+    return MENU_GLYPH_BY_INDEX[index] || 'info';
+  }
   // "Version …" is a label in the app's menu, not a dead command: read, not 38%
   const INFO_COLORS = JSON.stringify({ disabledTextColor: 'var(--md-sys-color-on-surface-variant)' });
   let appMenus = [];
@@ -518,14 +576,15 @@ function agyThemeHost(bundle) {
   function mountAppMenu() {
     if (!customElements.get('md-menu')) return;
     patchComponentSheets();
+    const t = uiText();
     appMenu = document.createElement('md-menu');
     appMenu.className = 'appmenu';
-    appMenu.setAttribute('label', 'Application menu');
+    appMenu.setAttribute('label', t.appMenu);
     appTrigger = document.createElement('button');
     appTrigger.className = 'appmenu-trigger';
     appTrigger.slot = 'trigger';
-    appTrigger.setAttribute('aria-label', 'Application menu');
-    appTrigger.title = 'Menu';
+    appTrigger.setAttribute('aria-label', t.appMenu);
+    appTrigger.title = t.menu;
     appTrigger.appendChild(glyph('menu'));
     appMenu.appendChild(appTrigger);
     // these run before the menu's own handlers on its trigger slot
@@ -595,9 +654,10 @@ function agyThemeHost(bundle) {
     }
     appMenus = readAppMenus();
     if (!appMenus.length && !forced) return;
+    const t = uiText();
     const items = appMenus.map((m, i) => {
       const top = menuItem(m.title);
-      top.append(glyph(MENU_GLYPHS[m.title] || 'info', 'start'), submenu(m.title, m.options.map((o, j) => menuItem(String(o.label), {
+      top.append(glyph(menuGlyphFor(m.title, i), 'start'), submenu(m.title, m.options.map((o, j) => menuItem(String(o.label), {
         value: `app:${i}:${j}`,
         'trailing-text': typeof o.shortcut === 'string' && o.shortcut ? o.shortcut : null,
         disabled: !!o.nonSelectable,
@@ -609,7 +669,7 @@ function agyThemeHost(bundle) {
     const choices = document.createElement('md-menu-group');
     for (const o of options.values()) {
       if (o.theme === 'md3e') continue;
-      const item = menuItem(o.name, { value: `theme:${o.key}`, 'selection-mode': 'single', selected: o.key === current?.key, 'selected-icon': 'check' });
+      const item = menuItem(optionLabel(o), { value: `theme:${o.key}`, 'selection-mode': 'single', selected: o.key === current?.key, 'selected-icon': 'check' });
       if (o.swatch && o.swatch !== 'transparent') {
         const swatch = document.createElement('span');
         swatch.className = 'swatch';
@@ -622,7 +682,7 @@ function agyThemeHost(bundle) {
     const md3eItems = [];
     for (const o of options.values()) {
       if (o.theme !== 'md3e') continue;
-      const item = menuItem(o.name, { value: `theme:${o.key}`, 'selection-mode': 'single', selected: o.key === current?.key, 'selected-icon': 'check' });
+      const item = menuItem(optionLabel(o), { value: `theme:${o.key}`, 'selection-mode': 'single', selected: o.key === current?.key, 'selected-icon': 'check' });
       if (o.swatch) {
         const swatch = document.createElement('span');
         swatch.className = 'swatch';
@@ -638,9 +698,9 @@ function agyThemeHost(bundle) {
       choices.appendChild(md3eMenu);
     }
     const cycle = document.createElement('md-menu-group');
-    cycle.appendChild(menuItem('Next theme', { value: 'theme:next', 'trailing-text': 'Ctrl+Shift+F12' }));
-    const theme = menuItem('Theme');
-    theme.append(glyph('palette', 'start'), submenu('Theme', [choices, cycle]));
+    cycle.appendChild(menuItem(t.next, { value: 'theme:next', 'trailing-text': 'Ctrl+Shift+F12' }));
+    const theme = menuItem(t.theme);
+    theme.append(glyph('palette', 'start'), submenu(t.theme, [choices, cycle]));
     for (const el of [...appMenu.children]) if (el !== appTrigger) el.remove();
     appMenu.append(...items, theme);
     appMenuBuilt = true;
@@ -735,7 +795,7 @@ function agyThemeHost(bundle) {
   }
 
   // ---- M3 ripple ------------------------------------------------------------
-  const RIPPLE_TARGETS = 'button, a[href], [role="button"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="tab"], [data-testid="conversation-row-sidebar"]';
+  const RIPPLE_TARGETS = 'button, a[href], [role="button"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="tab"], [data-testid="conversation-row-sidebar"], [data-sidebar-row-id], .agy-sidebar-row';
   const PRESSED_OPACITY = 0.1;
   let rippleLayer = null;
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -779,31 +839,39 @@ function agyThemeHost(bundle) {
       rippleLayer.appendChild(clip);
       ink.animate(
         [{ transform: `translate(${x - r.left - cx}px, ${y - r.top - cy}px) scale(${startScale})` }, { transform: 'none' }],
-        { duration: 225, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' },
+        { duration: 240, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'forwards' },
       );
       ink.animate([{ opacity: 0 }, { opacity: PRESSED_OPACITY }], { duration: 75, fill: 'forwards' });
       const fadeOut = () => {
-        const wait = Math.max(0, 225 - (performance.now() - start));
+        const wait = Math.max(0, 210 - (performance.now() - start));
         setTimeout(() => {
-          ink.animate([{ opacity: PRESSED_OPACITY }, { opacity: 0 }], { duration: 150, fill: 'forwards' })
+          ink.animate([{ opacity: PRESSED_OPACITY }, { opacity: 0 }], { duration: 160, easing: 'ease-out', fill: 'forwards' })
             .finished.finally(() => clip.remove());
-          setTimeout(() => clip.remove(), 400);
+          setTimeout(() => clip.remove(), 420);
         }, wait);
       };
       if (released) fadeOut();
       else onRelease = fadeOut;
-      // The target may morph while the ripple plays (corners closing on
-      // press, a selection springing round): the clip follows its box and
-      // corners each frame until the ripple is gone, so the ink never shows
-      // outside the shape.
+      // Track morphing corners/bounds only during the active morph window (260ms)
+      // on every other frame, writing styles only when values actually change.
+      let lastKey = `${r.left}|${r.top}|${r.width}|${r.height}|${radius}`;
+      let tick = 0;
       const follow = () => {
         if (!clip.isConnected || !target.isConnected) return;
-        const b = target.getBoundingClientRect();
-        clip.style.left = b.left + 'px';
-        clip.style.top = b.top + 'px';
-        clip.style.width = b.width + 'px';
-        clip.style.height = b.height + 'px';
-        clip.style.borderRadius = getComputedStyle(target).borderRadius;
+        if (performance.now() - start > 260) return;
+        if ((tick++ & 1) === 0) {
+          const b = target.getBoundingClientRect();
+          const rad = getComputedStyle(target).borderRadius;
+          const key = `${b.left}|${b.top}|${b.width}|${b.height}|${rad}`;
+          if (key !== lastKey) {
+            lastKey = key;
+            clip.style.left = b.left + 'px';
+            clip.style.top = b.top + 'px';
+            clip.style.width = b.width + 'px';
+            clip.style.height = b.height + 'px';
+            clip.style.borderRadius = rad;
+          }
+        }
         requestAnimationFrame(follow);
       };
       requestAnimationFrame(follow);
@@ -940,6 +1008,7 @@ function agyThemeHost(bundle) {
     document.documentElement?.removeAttribute('data-agy-theme');
     document.documentElement?.removeAttribute('data-agy-seed');
     modeObserver.disconnect();
+    langObserver.disconnect();
     document.documentElement?.removeAttribute('data-agy-mode');
     syncTitleBarOverlay();
     delete window.__agyThemeHost;

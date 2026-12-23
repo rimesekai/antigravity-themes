@@ -13,6 +13,12 @@ function agyTurnTokens() {
   const TOOLBAR = '[data-testid="cascade-system-message-toolbar"]';
   const CLASSES = 'agy-turn-tokens text-xs text-muted-foreground px-1 whitespace-nowrap tabular-nums';
 
+  const getLocale = () => {
+    try { return String(window.chrome?.i18n?.getUILanguage?.() || document.documentElement?.lang || '').toLowerCase(); }
+    catch { return String(document.documentElement?.lang || '').toLowerCase(); }
+  };
+  const isZh = () => getLocale().startsWith('zh');
+  const isZhHant = () => /^zh[-_](tw|hk|mo|hant)/.test(getLocale());
   const num = (v) => Number(v ?? 0) || 0;
   const fmt = (n) => (n >= 999500 ? `${+(n / 1e6).toFixed(1)}M`
     : n >= 9950 ? `${Math.round(n / 1e3)}k`
@@ -39,32 +45,43 @@ function agyTurnTokens() {
       cache += num(u.cacheReadTokens);
     }
     if (!input && !output) return '';
-    return [`${fmt(input)} in`, `${fmt(output)} out`, cache ? `${fmt(cache)} cache` : ''].filter(Boolean).join(' · ');
+    const u = isZhHant() ? { i: '輸入', o: '輸出', c: '快取' }
+      : isZh() ? { i: '输入', o: '输出', c: '缓存' }
+      : { i: 'in', o: 'out', c: 'cache' };
+    return [`${fmt(input)} ${u.i}`, `${fmt(output)} ${u.o}`, cache ? `${fmt(cache)} ${u.c}` : ''].filter(Boolean).join(' · ');
   }
 
-  // toolbar -> { steps, el } it was labelled for: a labelled toolbar costs a
+  // toolbar -> { steps, lang, el } it was labelled for: a labelled toolbar costs a
   // few property reads, no DOM queries
   const labelled = new WeakMap();
   function label(toolbar) {
     const steps = stepsOf(toolbar);
+    const lang = getLocale();
     const prev = labelled.get(toolbar);
-    if (prev && prev.steps === steps && (!prev.el || prev.el.isConnected)) return;
-    const group = toolbar.querySelector(':scope > div > div.ml-auto');   // time, copy, thumbs
-    if (!group) return;
+    if (prev && prev.steps === steps && prev.lang === lang && (!prev.el || prev.el.isConnected)) return;
+    const legacyGroup = toolbar.querySelector(':scope > div > div.ml-auto');   // <=2.41 layout
+    const row = legacyGroup || toolbar.querySelector(':scope > div');          // 2.43+ flat flex row
+    if (!row) return;
     const text = steps ? lineFor(steps) : '';
-    let el = group.querySelector(':scope > .agy-turn-tokens');
+    let el = row.querySelector(':scope > .agy-turn-tokens');
     if (!text) {
       el?.remove();
-      labelled.set(toolbar, { steps, el: null });
+      labelled.set(toolbar, { steps, lang, el: null });
       return;
     }
     if (!el) {
       el = document.createElement('span');
-      el.className = CLASSES;
-      group.prepend(el);
+      el.className = legacyGroup ? CLASSES : `${CLASSES} ml-auto`;
+      if (legacyGroup) {
+        legacyGroup.prepend(el);
+      } else {
+        const timeEl = row.querySelector(':scope > [data-screenshot-volatile]');
+        if (timeEl) row.insertBefore(el, timeEl);
+        else row.append(el);
+      }
     }
     if (el.textContent !== text) el.textContent = text;
-    labelled.set(toolbar, { steps, el });
+    labelled.set(toolbar, { steps, lang, el });
   }
 
   // A toolbar mounts when its turn finishes: look inside what the transcript

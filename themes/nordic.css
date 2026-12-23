@@ -30,8 +30,8 @@
   --link: var(--nord8) !important;
 }
 
-/* 05 — Onyx layer override */
-:root[data-agy-theme="nordic"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) {
+/* 05 — Antigravity's own theme layer override */
+:root[data-agy-theme="nordic"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) {
   --glass: var(--nord2);
   --glass-border: var(--nord3);
   --glass-highlight: transparent;
@@ -44,6 +44,46 @@
   --onyx-selected: var(--nord2);
   --nux-focus-ring: var(--nord8);
   --nux-chip-shadow: none;
+  --nux-radius-md: 6px;
+  --nux-radius-lg: 8px;
+  --nux-radius-xl: 10px;
+  --nux-radius-2xl: 12px;
+  --nux-radius-pill: 9999px;
+  --nux-composer-radius: 10px;
+}
+:root[data-agy-theme="nordic"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-agent-bubble {
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--nord3);
+}
+:root[data-agy-theme="nordic"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-teammate-bubble {
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--nord3);
+}
+:root[data-agy-theme="nordic"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-send-button:not(:disabled) {
+  box-shadow: none;
+}
+:root[data-agy-theme="nordic"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-sidebar-row[data-selected="true"] {
+  background: var(--nord2);
+  --row-bg: var(--nord2) !important;
+  box-shadow: none;
+}
+:root[data-agy-theme="nordic"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-sidebar-raised {
+  background: var(--nord1);
+  box-shadow: inset 0 0 0 1px var(--nord3);
+}
+:root[data-agy-theme="nordic"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-sidebar-raised:hover {
+  background: var(--nord2);
+  box-shadow: inset 0 0 0 1px var(--nord8);
+}
+:root[data-agy-theme="nordic"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) [data-slot="toggle-group"] {
+  background: var(--nord0);
+  border-color: var(--nord3);
+  box-shadow: none;
+}
+:root[data-agy-theme="nordic"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) [data-slot="toggle-group"] > button[data-pressed] {
+  background: var(--nord2);
+  color: var(--nord6);
+  box-shadow: none;
 }
 
 /* 10 — Main Inset Panel */
@@ -122,13 +162,14 @@ webview[style*="opacity: 0.005"] {
 }
 
 /* 30 — User Message Bubble: Clean Polar Card */
-:root[data-agy-theme="nordic"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .agy-user-bubble-frame {
+:root[data-agy-theme="nordic"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-user-bubble-frame {
   padding: 1px;
   background: var(--nord3);
   border-radius: 8px;
   box-shadow: 0 2px 8px -2px rgb(0 0 0 / 0.2);
 }
-:root[data-agy-theme="nordic"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .agy-user-bubble {
+:root[data-agy-theme="nordic"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-user-bubble,
+:root[data-agy-theme="nordic"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-user-bubble.agy-user-bubble-tinted {
   background: var(--nord2);
   color: var(--nord6);
   border-radius: 7px;
@@ -140,17 +181,19 @@ webview[style*="opacity: 0.005"] {
 }
 
 /* 40 — Composer: Crisp Nordic Input Card */
-:root[data-agy-theme="nordic"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .surface-composer {
+:root[data-agy-theme="nordic"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .surface-composer,
+:root[data-agy-theme="nordic"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-floating-composer-pill.surface-composer,
+:root[data-agy-theme="nordic"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-floating-composer-expanded .surface-composer {
   padding: 1px;
   background: var(--nord3);
   border-radius: 10px;
   box-shadow: 0 4px 16px -6px rgb(0 0 0 / 0.35);
   transition: background-color 0.15s ease;
 }
-:root[data-agy-theme="nordic"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .surface-composer:focus-within {
+:root[data-agy-theme="nordic"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .surface-composer:focus-within {
   background: var(--nord8);
 }
-:root[data-agy-theme="nordic"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .surface-composer > .surface-composer-card {
+:root[data-agy-theme="nordic"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .surface-composer > .surface-composer-card {
   background: var(--nord2);
   border-radius: 9px;
   backdrop-filter: none;
@@ -188,7 +231,7 @@ webview[style*="opacity: 0.005"] {
 }
 
 /* 60 — Overlays & Menus */
-:root[data-agy-theme="nordic"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .agy-overlay[role="menu"] {
+:root[data-agy-theme="nordic"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-overlay[role="menu"] {
   background: var(--nord1);
   border-radius: 8px;
   border: 1px solid var(--nord3);
@@ -241,11 +284,11 @@ webview[style*="opacity: 0.005"] {
 :root[data-agy-theme="nordic"] .settings-modal-backdrop {
   background: color-mix(in srgb, #2e3440 55%, transparent);
 }
-:root[data-agy-theme="nordic"] .agy-dialog > button[aria-label="Close"] {
+:root[data-agy-theme="nordic"] .agy-dialog > button:is([aria-label="Close"], .no-focus-ring, .absolute) {
   border-radius: 6px !important;
   color: var(--n-muted);
 }
-:root[data-agy-theme="nordic"] .agy-dialog > button[aria-label="Close"]:hover {
+:root[data-agy-theme="nordic"] .agy-dialog > button:is([aria-label="Close"], .no-focus-ring, .absolute):hover {
   background: var(--nord2);
   color: var(--nord6);
 }
@@ -501,11 +544,24 @@ webview[style*="opacity: 0.005"] {
   height: 16px;
   background: #eceff4;
   box-shadow: 0 1px 2px rgb(46 52 64 / 0.4) !important;
+  translate: none !important;
   transform: translateX(3px) !important;
   transition: transform 150ms ease-out;
 }
 :root[data-agy-theme="nordic"] [role="switch"].rounded-full:is([aria-checked="true"], [data-checked]) > span {
   transform: translateX(21px) !important;
+}
+:root[data-agy-theme="nordic"] [role="switch"].rounded-full.h-4.w-7 {
+  width: 32px;
+  height: 18px;
+}
+:root[data-agy-theme="nordic"] [role="switch"].rounded-full.h-4.w-7 > span {
+  width: 12px;
+  height: 12px;
+  transform: translateX(3px) !important;
+}
+:root[data-agy-theme="nordic"] [role="switch"].rounded-full.h-4.w-7:is([aria-checked="true"], [data-checked]) > span {
+  transform: translateX(17px) !important;
 }
 
 /* slider */
@@ -765,6 +821,62 @@ webview[style*="opacity: 0.005"] {
   border-color: var(--nord8) !important;
 }
 
+
+/* 85 — Overview & Recent Desktop UI */
+:root[data-agy-theme="nordic"] [data-testid="overview-panel-host-gutter"]:not(:has(> [data-layout="cards"])),
+:root[data-agy-theme="nordic"] [data-testid="overview-panel-host-sibling"]:not(:has(> [data-layout="cards"])),
+:root[data-agy-theme="nordic"] [data-testid="overview-panel-host-overlay"]:not(:has(> [data-layout="cards"])),
+:root[data-agy-theme="nordic"] [data-testid="battle-overview-dropdown"] {
+  border-color: var(--nord3);
+  border-radius: 10px;
+  background: var(--nord1);
+  box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.5);
+}
+:root[data-agy-theme="nordic"] [data-testid="overview-panel-host-header"]:has(> *),
+:root[data-agy-theme="nordic"] [data-testid="overview-panel-overview-card"],
+:root[data-agy-theme="nordic"] [data-layout="cards"] [data-testid^="overview-accumulated-section-"] {
+  border-color: var(--nord3);
+  border-radius: 10px;
+  background: var(--nord1);
+}
+:root[data-agy-theme="nordic"] [data-testid^="overview-panel-row-"],
+:root[data-agy-theme="nordic"] [data-testid^="accumulated-item-"] {
+  border-radius: 6px;
+}
+:root[data-agy-theme="nordic"] [data-testid^="overview-panel-row-"]:hover,
+:root[data-agy-theme="nordic"] [data-testid^="accumulated-item-"]:hover {
+  background: var(--nord2);
+  color: var(--nord6);
+}
+:root[data-agy-theme="nordic"] [data-testid^="overview-accumulated-section-"] span.rounded-full {
+  background: var(--nord2);
+  color: var(--nord8);
+  opacity: 1;
+}
+:root[data-agy-theme="nordic"] [data-testid="bottom-terminal-panel"] {
+  border-top-color: var(--nord3);
+}
+:root[data-agy-theme="nordic"] [data-testid="bottom-terminal-panel-sidebar"] {
+  border-left-color: var(--nord3);
+  background: var(--nord0);
+}
+:root[data-agy-theme="nordic"] [data-testid="webview-download-drawer"] > .border-b,
+:root[data-agy-theme="nordic"] [data-testid="customization-card"] {
+  border-color: var(--nord3);
+}
+:root[data-agy-theme="nordic"] [data-testid="auto-locale-butter-bar"],
+:root[data-agy-theme="nordic"] [data-testid="workspace-trust-restricted-banner"],
+:root[data-agy-theme="nordic"] [data-testid="voice-mic-warning"] {
+  border-color: var(--nord3);
+  background: var(--nord1);
+  color: var(--nord5);
+}
+:root[data-agy-theme="nordic"] [data-testid="webview-prompt-card"],
+:root[data-agy-theme="nordic"] [data-testid="webview-device-chooser-bubble"],
+:root[data-agy-theme="nordic"] [data-testid="voice-dock-composer"] > div {
+  border-color: var(--nord3);
+  background: var(--nord1);
+}
 
 /* 90 — Swarm and other sidecar panes: themes/frames/nordic.css. They are
    cross-origin frames; frame-host.js loads that stylesheet inside them. */

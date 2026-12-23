@@ -12,7 +12,7 @@
   --md-sys-state-focus-state-layer-opacity: 0.10;
   --md-sys-state-pressed-state-layer-opacity: 0.10;
   --md-sys-state-dragged-state-layer-opacity: 0.16;
-  --md-sys-typescale-font-family: 'Roboto', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --md-sys-typescale-font-family: 'Roboto', 'Noto Sans SC', 'Microsoft YaHei UI', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
   --md-sys-typescale-font-family-brand: var(--md-sys-typescale-font-family);
   --md-sys-typescale-font-family-plain: var(--md-sys-typescale-font-family);
   --md-sys-typescale-body-large-font: var(--md-sys-typescale-font-family-plain);

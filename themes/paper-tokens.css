@@ -24,8 +24,8 @@
   --p-primary-ink: #000000;
   --p-accent:      #d4d4d4;
 
-  --p-font-ui:   -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --p-font-read: "Charter", "Georgia", "Cambria", serif;
+  --p-font-ui:   -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --p-font-read: "Charter", "Georgia", "Cambria", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
   --p-font-mono: "Consolas", "Courier New", monospace;
 }
 

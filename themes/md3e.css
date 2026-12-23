@@ -29,6 +29,7 @@
      gradient through --sidebar-muted, so the state layer must be solid */
   --md-nav-hover: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--md-sys-color-surface-container));
   --md-fast: var(--md-sys-motion-spatial-fast-duration) var(--md-sys-motion-spatial-fast-easing);
+  --md-medium: var(--md-sys-motion-spatial-medium-duration) var(--md-sys-motion-spatial-medium-easing);
   --md-color-fast: var(--md-sys-motion-effect-fast-duration) var(--md-sys-motion-effect-fast-easing);
   /* hover/highlight state layers: M3's own 15ms linear (md-ripple, Compose
      StateLayer); the 225ms effects curve made hover trail the pointer */
@@ -157,10 +158,10 @@
 }
 
 
-/* 05 — Antigravity's own glass layer (data-newux-theme, since the November
-   update). Its rules outrank ours, so its tokens are mapped to M3 here and the
-   surfaces it paints with literal values are restated. */
-:root[data-agy-theme="md3e"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) {
+/* 05 — Antigravity's own theme layer (body[data-agy-theme], formerly
+   data-newux-theme). Its rules outrank ours, so its tokens are mapped to M3
+   here and the surfaces it paints with literal values are restated. */
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) {
   --glass: var(--md-sys-color-surface-container);
   --glass-border: transparent;
   --glass-highlight: transparent;
@@ -173,43 +174,97 @@
   --onyx-selected: var(--md-sys-color-secondary-container);
   --nux-focus-ring: var(--md-sys-color-secondary);
   --nux-chip-shadow: var(--md-sys-elevation-level2);
+  --nux-radius-md: 12px;
+  --nux-radius-lg: 16px;
+  --nux-radius-xl: 24px;
+  --nux-radius-2xl: 28px;
+  --nux-radius-pill: 9999px;
+  --nux-composer-radius: 28px;
 }
 
 /* P1 — Unreadable bubble & composer */
-:root[data-agy-theme="md3e"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .agy-user-bubble-frame {
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-user-bubble-frame {
   padding: 0;
   background: transparent;
   border-radius: 24px 24px 6px 24px;
 }
-:root[data-agy-theme="md3e"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .agy-user-bubble {
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-user-bubble,
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-user-bubble.agy-user-bubble-tinted {
   padding: 12px 18px;
   border-radius: 24px 24px 6px 24px;
   background: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
   box-shadow: none;
 }
-:root[data-agy-theme="md3e"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .agy-user-bubble .user-input-buttons-container {
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-agent-bubble {
+  border: 0;
+  box-shadow: none;
+}
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-teammate-bubble {
+  border: 0;
+  box-shadow: none;
+}
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-user-bubble .user-input-buttons-container {
   background: var(--md-sys-color-surface-container-high);
   box-shadow: var(--md-sys-elevation-level1);
 }
-:root[data-agy-theme="md3e"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .surface-composer {
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .surface-composer,
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-floating-composer-pill.surface-composer,
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-floating-composer-expanded .surface-composer,
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-floating-composer-pill.surface-composer[data-has-status="true"] {
   padding: 0;
   border-radius: var(--md-sys-shape-corner-extra-large);
   background: transparent;
   box-shadow: var(--md-sys-elevation-level3);
 }
-:root[data-agy-theme="md3e"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .surface-composer > .surface-composer-card {
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .surface-composer > .surface-composer-card,
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-floating-composer-pill.surface-composer[data-has-status="true"] > .surface-composer-card {
   border-radius: var(--md-sys-shape-corner-extra-large);
   background: var(--md-sys-color-surface-container-high);
   backdrop-filter: none;
   box-shadow: none;
 }
-:root[data-agy-theme="md3e"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .surface-composer:focus-within > .surface-composer-card {
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .surface-composer:focus-within > .surface-composer-card {
   background: var(--md-sys-color-surface-container-highest);
+  box-shadow: none;
+}
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-send-button:not(:disabled) {
+  box-shadow: none;
+}
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-sidebar-row[data-selected="true"]:not([data-testid="conversation-row-sidebar"]) {
+  background: var(--md-sys-color-secondary-container);
+  --row-bg: var(--md-sys-color-secondary-container) !important;
+  color: var(--md-sys-color-on-secondary-container);
+  border-radius: var(--md-sys-shape-corner-full);
+  box-shadow: none;
+}
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) [data-testid="conversation-row-sidebar"][data-selected="true"] {
+  background: transparent;
+  --row-bg: var(--md-sys-color-secondary-container) !important;
+  box-shadow: none;
+}
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-sidebar-raised {
+  background: var(--md-sys-color-surface-container-high);
+  border-radius: var(--md-sys-shape-corner-full);
+  box-shadow: none;
+}
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-sidebar-raised:hover {
+  background: var(--md-sys-color-surface-container-highest);
+  box-shadow: none;
+}
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) [data-slot="toggle-group"] {
+  background: var(--md-sys-color-surface-container-highest);
+  border-color: transparent;
+  box-shadow: none;
+}
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) [data-slot="toggle-group"] > button[data-pressed] {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  box-shadow: none;
 }
 
 /* P2 — Menus, Popovers & Overlays */
-:root[data-agy-theme="md3e"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .agy-overlay[role="menu"] {
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-overlay[role="menu"] {
   background: var(--md-sys-color-surface-container-low) !important;
   border-radius: 16px !important;
   border: 0 !important;
@@ -221,10 +276,10 @@
   overflow-x: hidden !important;
   scrollbar-width: thin;
 }
-:root[data-agy-theme="md3e"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .agy-overlay .agy-overlay-item {
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-overlay .agy-overlay-item {
   border-radius: 0;
 }
-:root[data-agy-theme="md3e"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .agy-overlay:not([role="menu"]) {
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-overlay:not([role="menu"]) {
   background: var(--md-sys-color-surface-container);
   backdrop-filter: none;
 }
@@ -348,10 +403,13 @@ webview[style*="opacity: 0.005"] {
   font: var(--md-sys-typescale-title-medium);
   letter-spacing: var(--md-sys-typescale-title-medium-tracking);
   color: var(--md-sys-color-on-surface);
-  transition: background-color var(--md-state);
+  transition: background-color var(--md-state), border-radius var(--md-fast);
 }
 :root[data-agy-theme="md3e"] [data-testid="breadcrumb-segment"]:hover {
   background: var(--md-hover);
+}
+:root[data-agy-theme="md3e"] [data-testid="breadcrumb-segment"]:active {
+  border-radius: 10px;
 }
 /* The text menu bar folds into the app menu button (theme-host.js), which
    reads and runs these menus: hidden, not removed. data-agy-appmenu is set
@@ -531,46 +589,48 @@ webview[style*="opacity: 0.005"] {
   --agy-icon-keep: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 -960 960 960%27%3E%3Cpath d=%27M624 -744V-480L709 -395Q714 -390 717 -384Q720 -377 720 -369V-348Q720 -333 710 -322Q699 -312 684 -312H516V-90Q516 -75 506 -64Q495 -54 480 -54Q465 -54 454 -64Q444 -75 444 -90V-312H276Q261 -312 250 -322Q240 -333 240 -348V-369Q240 -377 243 -384Q246 -390 251 -395L336 -480V-744H324Q309 -744 298 -754Q288 -765 288 -780Q288 -795 298 -806Q309 -816 324 -816H636Q651 -816 662 -806Q672 -795 672 -780Q672 -765 662 -754Q651 -744 636 -744ZM342 -384H618L552 -450V-744H408V-450ZM480 -384Z%27/%3E%3C/svg%3E");
   --agy-icon-keep-fill: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 -960 960 960%27%3E%3Cpath d=%27M624 -744V-480L709 -395Q714 -390 717 -384Q720 -377 720 -369V-348Q720 -333 710 -322Q699 -312 684 -312H516V-90Q516 -75 506 -64Q495 -54 480 -54Q465 -54 454 -64Q444 -75 444 -90V-312H276Q261 -312 250 -322Q240 -333 240 -348V-369Q240 -377 243 -384Q246 -390 251 -395L336 -480V-744H324Q309 -744 298 -754Q288 -765 288 -780Q288 -795 298 -806Q309 -816 324 -816H636Q651 -816 662 -806Q672 -795 672 -780Q672 -765 662 -754Q651 -744 636 -744ZM342 -384H618L552 -450V-744H408V-450ZM342 -384 408 -450V-744H552V-450L618 -384Z%27/%3E%3C/svg%3E");
 }
-:root[data-agy-theme="md3e"] [role="navigation"][aria-label="Sidebar"] {
+:root[data-agy-theme="md3e"] [role="navigation"].bg-sidebar {
   container-type: inline-size;
   overflow: hidden !important;
 }
 :root[data-agy-theme="md3e"] [data-testid="conversation-list-sidebar"] {
   overflow-x: hidden !important;
 }
-:root[data-agy-theme="md3e"] [data-testid="conversation-row-sidebar"] {
+:root[data-agy-theme="md3e"] [data-testid="conversation-row-sidebar"],
+:root[data-agy-theme="md3e"] [data-sidebar-row-id] {
   overflow: hidden !important;
 }
 
 @container (max-width: 180px) {
-  :root[data-agy-theme="md3e"] [data-testid="conversation-row-sidebar"] {
+  :root[data-agy-theme="md3e"] [data-testid="conversation-row-sidebar"],
+  :root[data-agy-theme="md3e"] [data-sidebar-row-id] {
     display: none !important;
   }
   :root[data-agy-theme="md3e"] [data-testid="conversation-list-sidebar"] {
     display: none !important;
   }
-  :root[data-agy-theme="md3e"] [role="navigation"][aria-label="Sidebar"] .px-2,
-  :root[data-agy-theme="md3e"] [role="navigation"][aria-label="Sidebar"] .flex.flex-col.gap-px {
+  :root[data-agy-theme="md3e"] [role="navigation"].bg-sidebar .px-2,
+  :root[data-agy-theme="md3e"] [role="navigation"].bg-sidebar .flex.flex-col.gap-px {
     display: none !important;
   }
 }
 
-:root[data-agy-theme="md3e"] [role="navigation"][aria-label="Sidebar"] > .px-2,
-:root[data-agy-theme="md3e"] [role="navigation"][aria-label="Sidebar"] > .flex.flex-col.gap-px,
+:root[data-agy-theme="md3e"] [role="navigation"].bg-sidebar > .px-2,
+:root[data-agy-theme="md3e"] [role="navigation"].bg-sidebar > .flex.flex-col.gap-px,
 :root[data-agy-theme="md3e"] [data-testid="conversation-list-sidebar"] {
   padding-inline: 12px;
 }
 /* the drawer's dividers: under the top destinations and above Settings, as
    between the groups; 8px of air each side. The app shows them only while
    the list is scrolled (inline). */
-:root[data-agy-theme="md3e"] [role="navigation"][aria-label="Sidebar"] > .h-px {
+:root[data-agy-theme="md3e"] [role="navigation"].bg-sidebar > .h-px {
   margin-inline: 28px;
   background-color: var(--md-sys-color-outline-variant) !important;
 }
-:root[data-agy-theme="md3e"] [role="navigation"][aria-label="Sidebar"] > .h-px.mt-3 {
+:root[data-agy-theme="md3e"] [role="navigation"].bg-sidebar > .h-px.mt-3 {
   margin-top: 8px;
 }
-:root[data-agy-theme="md3e"] [role="navigation"][aria-label="Sidebar"] > .py-3 {
+:root[data-agy-theme="md3e"] [role="navigation"].bg-sidebar > .py-3 {
   padding-block: 8px;
 }
 
@@ -692,16 +752,44 @@ webview[style*="opacity: 0.005"] {
   font-variant-numeric: tabular-nums;
   color: var(--md-sys-color-on-surface-variant);
 }
-/* a project's conversations: the row (and its pill) starts 32px in, so its
-   icon sits under the folder's label; a 1px guide runs down from the folder
-   icon on the row's virtual-list slot */
-:root[data-agy-theme="md3e"] [data-testid="conversation-row-sidebar"][data-indented="true"] {
-  width: auto;
-  margin-left: 32px;
-  padding-left: 16px;
+/* a project's conversations: indented under the folder with a continuous 2px
+   rounded vertical rail per folder (6px top/bottom inset with rounded caps).
+   Antigravity 2.34+ removed data-indented and marks indented virtual rows with
+   [data-sidebar-row-id].pl-5 (or inner .pl-[30px]/.pl-[34px]). */
+:root[data-agy-theme="md3e"] [data-sidebar-row-id].pl-5 {
+  padding-left: 24px !important;
 }
-:root[data-agy-theme="md3e"] [data-sidebar-row-id]:has([data-indented="true"]) {
-  background: linear-gradient(var(--md-sys-color-outline-variant), var(--md-sys-color-outline-variant)) 25px 0 / 1px 100% no-repeat;
+:root[data-agy-theme="md3e"] [data-sidebar-row-id].pl-5::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--md-sys-color-outline-variant);
+  opacity: 0.8;
+  pointer-events: none;
+  z-index: 2;
+}
+:root[data-agy-theme="md3e"] [data-sidebar-row-id].pl-5:first-child::before,
+:root[data-agy-theme="md3e"] :not([data-sidebar-row-id].pl-5) + [data-sidebar-row-id].pl-5::before {
+  top: 6px;
+  border-top-left-radius: 999px;
+  border-top-right-radius: 999px;
+}
+:root[data-agy-theme="md3e"] [data-sidebar-row-id].pl-5:not(:has(+ [data-sidebar-row-id].pl-5))::before {
+  bottom: 6px;
+  border-bottom-left-radius: 999px;
+  border-bottom-right-radius: 999px;
+}
+:root[data-agy-theme="md3e"] [data-sidebar-row-id].pl-5 [data-testid="conversation-row-sidebar"] {
+  min-height: 38px;
+  padding-left: 12px;
+}
+:root[data-agy-theme="md3e"] [data-sidebar-row-id]:not(.pl-5) > [data-testid="conversation-row-sidebar"]:is(.pl-2\.5, .pl-\[30px\], .pl-\[34px\]) {
+  width: auto;
+  margin-left: 24px;
+  padding-left: 12px;
 }
 /* the action group (kebab, pin, archive) sat 4px past the row's end with
    square corners; keep it inside the pill (Tailwind class hook) */
@@ -738,6 +826,7 @@ webview[style*="opacity: 0.005"] {
 /* 30 — Body ---------------------------------------------------------------- */
 :root[data-agy-theme="md3e"] [role="article"] .leading-relaxed {  /* app class: prose wrapper */
   font: var(--md-sys-typescale-body-large);
+  line-height: 1.68;
   letter-spacing: var(--md-sys-typescale-body-large-tracking);
 }
 :root[data-agy-theme="md3e"] [role="article"] h1,
@@ -892,6 +981,7 @@ webview[style*="opacity: 0.005"] {
 :root[data-agy-theme="md3e"] [data-testid="thinking-collapsible-trigger"],
 :root[data-agy-theme="md3e"] [data-testid="worked-for-collapsible"],
 :root[data-agy-theme="md3e"] [data-testid="tool-group-collapsible"],
+:root[data-agy-theme="md3e"] [data-testid="progress-updates-collapsible"],
 :root[data-agy-theme="md3e"] [role="article"] button.tabular-nums.min-h-8 {  /* class hook */
   width: fit-content;
   min-height: 32px;
@@ -905,6 +995,7 @@ webview[style*="opacity: 0.005"] {
 :root[data-agy-theme="md3e"] [data-testid="thinking-collapsible-trigger"] > span,
 :root[data-agy-theme="md3e"] [data-testid="worked-for-collapsible"] > span,
 :root[data-agy-theme="md3e"] [data-testid="tool-group-collapsible"] > span,
+:root[data-agy-theme="md3e"] [data-testid="progress-updates-collapsible"] > span,
 :root[data-agy-theme="md3e"] [role="article"] button.tabular-nums.min-h-8 > span,
 :root[data-agy-theme="md3e"] [role="article"] button.tabular-nums.min-h-8 > div,
 :root[data-agy-theme="md3e"] [role="article"] button.tabular-nums.min-h-8 > div > span,
@@ -914,6 +1005,7 @@ webview[style*="opacity: 0.005"] {
 :root[data-agy-theme="md3e"] [data-testid="thinking-collapsible-trigger"]:hover,
 :root[data-agy-theme="md3e"] [data-testid="worked-for-collapsible"]:hover,
 :root[data-agy-theme="md3e"] [data-testid="tool-group-collapsible"]:hover,
+:root[data-agy-theme="md3e"] [data-testid="progress-updates-collapsible"]:hover,
 :root[data-agy-theme="md3e"] [role="article"] button.tabular-nums.min-h-8:hover {
   background: var(--md-primary-hover);
 }
@@ -964,7 +1056,8 @@ webview[style*="opacity: 0.005"] {
   color: var(--md-sys-color-on-surface-variant);
 }
 
-/* Turn actions: 40px standard icon buttons */
+/* Turn actions: 40px standard icon buttons (locale-independent) */
+:root[data-agy-theme="md3e"] [data-testid="cascade-system-message-toolbar"] > div > div:first-child > button,
 :root[data-agy-theme="md3e"] [role="article"] [aria-label="Copy"],
 :root[data-agy-theme="md3e"] [role="article"] [aria-label="Good response"],
 :root[data-agy-theme="md3e"] [role="article"] [aria-label="Bad response"] {
@@ -974,6 +1067,7 @@ webview[style*="opacity: 0.005"] {
   color: var(--md-sys-color-on-surface-variant);
   transition: background-color var(--md-state);
 }
+:root[data-agy-theme="md3e"] [data-testid="cascade-system-message-toolbar"] > div > div:first-child > button:hover,
 :root[data-agy-theme="md3e"] [role="article"] [aria-label="Copy"]:hover,
 :root[data-agy-theme="md3e"] [role="article"] [aria-label="Good response"]:hover,
 :root[data-agy-theme="md3e"] [role="article"] [aria-label="Bad response"]:hover {
@@ -1022,6 +1116,7 @@ webview[style*="opacity: 0.005"] {
    property, so the app's inline translate stays intact, and scale, opacity
    and transform run on the compositor: they keep going while the app's
    click handler holds the main thread. */
+:root[data-agy-theme="md3e"] .agy-scroll-bottom,
 :root[data-agy-theme="md3e"] [aria-label="Scroll to Bottom"] {
   width: 40px;
   height: 40px;
@@ -1038,9 +1133,11 @@ webview[style*="opacity: 0.005"] {
     background-color var(--md-state),
     margin-left 500ms var(--ease-expo-out) !important;
 }
+:root[data-agy-theme="md3e"] .agy-scroll-bottom.opacity-0,
 :root[data-agy-theme="md3e"] [aria-label="Scroll to Bottom"].opacity-0 {
   scale: 0.4;
 }
+:root[data-agy-theme="md3e"] .agy-scroll-bottom:active,
 :root[data-agy-theme="md3e"] [aria-label="Scroll to Bottom"]:active {
   border-radius: var(--md-sys-shape-corner-small);
 }
@@ -1062,6 +1159,7 @@ webview[style*="opacity: 0.005"] {
 :root[data-agy-theme="md3e"] [id="antigravity.agentSidePanelInputBox"]:focus-within > div {
   background: var(--md-sys-color-surface-container-highest);
 }
+:root[data-agy-theme="md3e"] :is([id="antigravity.agentSidePanelInputBox"], .surface-composer) [contenteditable="true"],
 :root[data-agy-theme="md3e"] [aria-label="Message input"][contenteditable] {
   padding: 12px 16px 8px;
   font: var(--md-sys-typescale-body-large);
@@ -1069,6 +1167,7 @@ webview[style*="opacity: 0.005"] {
   color: var(--md-sys-color-on-surface);
   caret-color: var(--md-sys-color-primary);
 }
+:root[data-agy-theme="md3e"] :is([id="antigravity.agentSidePanelInputBox"], .surface-composer) [contenteditable="true"] + p,
 :root[data-agy-theme="md3e"] [aria-label="Message input"][contenteditable] + p {
   top: 12px;
   left: 16px;
@@ -1078,6 +1177,8 @@ webview[style*="opacity: 0.005"] {
   color: var(--md-sys-color-on-surface-variant);
   opacity: 1;
 }
+:root[data-agy-theme="md3e"] [data-testid="add-context-button"],
+:root[data-agy-theme="md3e"] :is([id="antigravity.agentSidePanelInputBox"], .surface-composer) button.rounded-full.w-7.h-7:not(.agy-send-button),
 :root[data-agy-theme="md3e"] [aria-label="Add context"],
 :root[data-agy-theme="md3e"] [aria-label="Record voice memo"] {
   width: 40px;
@@ -1087,6 +1188,8 @@ webview[style*="opacity: 0.005"] {
   color: var(--md-sys-color-on-surface-variant);
   transition: background-color var(--md-state);
 }
+:root[data-agy-theme="md3e"] [data-testid="add-context-button"]:hover,
+:root[data-agy-theme="md3e"] :is([id="antigravity.agentSidePanelInputBox"], .surface-composer) button.rounded-full.w-7.h-7:not(.agy-send-button):hover,
 :root[data-agy-theme="md3e"] [aria-label="Add context"]:hover,
 :root[data-agy-theme="md3e"] [aria-label="Record voice memo"]:hover {
   background: var(--md-hover);
@@ -1221,7 +1324,7 @@ webview[style*="opacity: 0.005"] {
    This Computer list opens beside it) must not be a scroll container:
    focusing the submenu's search would scroll the menu sideways and drag the
    submenu over it. It sizes itself; its project list scrolls on its own. */
-:root[data-agy-theme="md3e"] body[data-agy-theme][data-newux-theme]:is(.dark, :not(.dark)) .agy-overlay[role="menu"]:has(> [data-testid="project-selector-search"]) {
+:root[data-agy-theme="md3e"] body:is([data-agy-theme], :not([data-agy-theme])):is(.dark, :not(.dark)) .agy-overlay[role="menu"]:has(> [data-testid="project-selector-search"]) {
   max-height: none !important;
   overflow: visible !important;
 }
@@ -1372,25 +1475,90 @@ webview[style*="opacity: 0.005"] {
   color: var(--md-sys-color-inverse-on-surface);
   font: var(--md-sys-typescale-body-small);
 }
-:root[data-agy-theme="md3e"] [data-testid="overview-panel-host-gutter"] {
-  padding: 8px;
+:root[data-agy-theme="md3e"] [data-testid="overview-panel-host-gutter"]:not(:has(> [data-layout="cards"])),
+:root[data-agy-theme="md3e"] [data-testid="overview-panel-host-sibling"]:not(:has(> [data-layout="cards"])),
+:root[data-agy-theme="md3e"] [data-testid="overview-panel-host-overlay"]:not(:has(> [data-layout="cards"])),
+:root[data-agy-theme="md3e"] [data-testid="battle-overview-dropdown"] {
+  padding: 10px 8px;
   border: 0;
   border-radius: var(--md-sys-shape-corner-extra-large);
   background: var(--md-sys-color-surface-container-low);
   box-shadow: var(--md-sys-elevation-level1);
+  --color-border: color-mix(in srgb, var(--md-sys-color-outline-variant) 28%, transparent);
+}
+:root[data-agy-theme="md3e"] [data-testid="overview-panel-host-overlay"]:not(:has(> [data-layout="cards"])),
+:root[data-agy-theme="md3e"] [data-testid="battle-overview-dropdown"] {
+  box-shadow: var(--md-sys-elevation-level2);
+}
+:root[data-agy-theme="md3e"] :is([data-testid="overview-panel-host-gutter"], [data-testid="overview-panel-host-sibling"], [data-testid="overview-panel-host-overlay"]):has(> [data-layout="cards"]) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-agy-theme="md3e"] [data-testid="overview-panel"] > .overflow-y-auto > #agy-context-card + * {
+  border-top-width: 0 !important;
+  padding-top: 2px;
+}
+:root[data-agy-theme="md3e"] [data-testid="overview-panel"] .agy-hover-label.opacity-50 {
+  opacity: 1;
+  font: var(--md-sys-typescale-label-medium);
+  letter-spacing: 0.03em;
+  color: var(--md-sys-color-on-surface-variant);
+}
+:root[data-agy-theme="md3e"] [data-testid="overview-panel-host-header"]:has(> *),
+:root[data-agy-theme="md3e"] [data-testid="overview-panel-overview-card"],
+:root[data-agy-theme="md3e"] [data-layout="cards"] [data-testid^="overview-accumulated-section-"] {
+  padding: 8px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--md-sys-elevation-level1);
+}
+:root[data-agy-theme="md3e"] [data-testid="overview-panel"] [data-testid="overview-panel-customize-trigger"],
+:root[data-agy-theme="md3e"] [data-testid="overview-panel"] [data-testid="overview-panel-overview-toggle"] {
+  border-radius: var(--md-sys-shape-corner-full);
+}
+:root[data-agy-theme="md3e"] [data-testid="overview-panel"] [data-testid="overview-panel-customize-trigger"]:hover {
+  background: var(--md-hover);
+}
+:root[data-agy-theme="md3e"] [data-testid^="overview-accumulated-section-"] {
+  padding-top: 6px;
+}
+:root[data-agy-theme="md3e"] [data-testid^="overview-accumulated-section-"] span.rounded-full {
+  padding: 2px 7px;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-weight: 600;
+  opacity: 1;
 }
 :root[data-agy-theme="md3e"] [data-testid^="overview-panel-row-"] {
-  height: 48px;
-  padding: 0 16px;
+  height: 44px;
+  padding: 0 14px;
   gap: 12px;
   border-radius: var(--md-sys-shape-corner-full);
   font: var(--md-sys-typescale-label-large);
   color: var(--md-sys-color-on-surface-variant);
-  transition: background-color var(--md-state), color var(--md-state);
+  transition: background-color var(--md-state), color var(--md-state), border-radius var(--md-fast);
 }
-:root[data-agy-theme="md3e"] [data-testid^="overview-panel-row-"]:hover {
+:root[data-agy-theme="md3e"] [data-testid^="accumulated-item-"] {
+  min-height: 38px;
+  padding: 4px 12px;
+  gap: 12px;
+  border-radius: var(--md-sys-shape-corner-full);
+  font: var(--md-sys-typescale-label-large);
+  color: var(--md-sys-color-on-surface-variant);
+  transition: background-color var(--md-state), color var(--md-state), border-radius var(--md-fast);
+}
+:root[data-agy-theme="md3e"] [data-testid^="overview-panel-row-"]:hover,
+:root[data-agy-theme="md3e"] [data-testid^="accumulated-item-"]:hover {
   background: var(--md-hover);
   color: var(--md-sys-color-on-surface);
+}
+:root[data-agy-theme="md3e"] [data-testid^="overview-panel-row-"]:active,
+:root[data-agy-theme="md3e"] [data-testid^="accumulated-item-"]:active {
+  background: var(--md-press);
+  border-radius: var(--md-sys-shape-corner-medium);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1477,18 +1645,18 @@ webview[style*="opacity: 0.005"] {
 :root[data-agy-theme="md3e"] .settings-modal-backdrop {
   background: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
 }
-:root[data-agy-theme="md3e"] .agy-dialog > button[aria-label="Close"] {
+:root[data-agy-theme="md3e"] .agy-dialog > button:is([aria-label="Close"], .no-focus-ring, .absolute) {
   width: 40px;
   height: 40px;
   border-radius: var(--md-sys-shape-corner-full) !important;
   color: var(--md-sys-color-on-surface-variant);
   transition: background-color var(--md-state), color var(--md-state);
 }
-:root[data-agy-theme="md3e"] .agy-dialog > button[aria-label="Close"]:hover {
+:root[data-agy-theme="md3e"] .agy-dialog > button:is([aria-label="Close"], .no-focus-ring, .absolute):hover {
   background: var(--md-hover);
   color: var(--md-sys-color-on-surface);
 }
-:root[data-agy-theme="md3e"] .agy-dialog > button[aria-label="Close"] svg {
+:root[data-agy-theme="md3e"] .agy-dialog > button:is([aria-label="Close"], .no-focus-ring, .absolute) svg {
   width: 24px;
   height: 24px;
 }
@@ -1877,6 +2045,7 @@ webview[style*="opacity: 0.005"] {
   height: 28px;
   background: var(--md-sys-color-outline);
   box-shadow: none !important;
+  translate: none !important;
   transform: translateX(0) scale(0.5714) !important;
   transition: transform var(--md-fast), background-color var(--md-color-fast);
   will-change: transform;
@@ -1896,6 +2065,25 @@ webview[style*="opacity: 0.005"] {
 }
 :root[data-agy-theme="md3e"] [role="switch"].rounded-full:is([aria-checked="true"], [data-checked]):active > span {
   transform: translateX(20px) scale(1) !important;
+}
+/* Compact inline switch (size="small": h-4 w-7) keeps M3 proportions inside dense rows */
+:root[data-agy-theme="md3e"] [role="switch"].rounded-full.h-4.w-7 {
+  width: 36px;
+  height: 22px;
+}
+:root[data-agy-theme="md3e"] [role="switch"].rounded-full.h-4.w-7 > span {
+  width: 18px;
+  height: 18px;
+  transform: translateX(0) scale(0.6667) !important;
+}
+:root[data-agy-theme="md3e"] [role="switch"].rounded-full.h-4.w-7:is([aria-checked="true"], [data-checked]) > span {
+  transform: translateX(14px) scale(0.8889) !important;
+}
+:root[data-agy-theme="md3e"] [role="switch"].rounded-full.h-4.w-7:active > span {
+  transform: translateX(0) scale(1) !important;
+}
+:root[data-agy-theme="md3e"] [role="switch"].rounded-full.h-4.w-7:is([aria-checked="true"], [data-checked]):active > span {
+  transform: translateX(14px) scale(1) !important;
 }
 
 /* Slider: M3 Expressive's, a 16px track and a 4px handle with a gap */
@@ -1966,12 +2154,12 @@ webview[style*="opacity: 0.005"] {
 :root[data-agy-theme="md3e"] .agy-dialog .h-8.rounded-lg.bg-muted.border input {
   font: var(--md-sys-typescale-body-large);
 }
-:root[data-agy-theme="md3e"] .agy-dialog button[aria-label="Show Remote Control QR code"] {
+:root[data-agy-theme="md3e"] .agy-dialog :is(button[aria-label="Show Remote Control QR code"], #remote-control-device-name button.h-24.w-24) {
   border: 0;
   border-radius: var(--md-sys-shape-corner-medium);
   background: var(--md-sys-color-surface-container-lowest);
 }
-:root[data-agy-theme="md3e"] .agy-dialog button[aria-label$="color picker"] {
+:root[data-agy-theme="md3e"] .agy-dialog :is(button[aria-label$="color picker"], [id^="theme-light-"] button[style*="background"], [id^="theme-dark-"] button[style*="background"]) {
   border: 0;
   border-radius: var(--md-sys-shape-corner-full);
   box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
@@ -2331,8 +2519,15 @@ webview[style*="opacity: 0.005"] {
   background: var(--md-sys-color-surface-container-highest) !important;
 }
 :root[data-agy-theme="md3e"] [data-testid="live-docked"] [data-testid="live-lead"],
-:root[data-agy-theme="md3e"] [data-testid="live-docked"] [data-testid="live-body"] {
+:root[data-agy-theme="md3e"] [data-testid="live-docked"] [data-testid="live-body"],
+:root[data-agy-theme="md3e"] [data-testid="live-docked"] [data-testid="live-agent-turn"],
+:root[data-agy-theme="md3e"] [data-testid="live-docked"] [data-testid="live-user-turn"],
+:root[data-agy-theme="md3e"] [data-testid="live-docked-replies"] p {
   color: var(--md-sys-color-on-surface) !important;
+  font-family: var(--md-sys-typescale-font-family) !important;
+}
+:root[data-agy-theme="md3e"] [data-testid="live-docked"] [data-testid="live-user-turn"] p {
+  color: var(--md-sys-color-on-surface-variant) !important;
 }
 
 /* Speaking glow: the app's own canvas, with no blur on top; its ring */
@@ -2360,6 +2555,438 @@ webview[style*="opacity: 0.005"] {
 :root[data-agy-theme="md3e"] [data-testid="voice-transcript-card"]:hover {
   background: var(--md-sys-color-surface-container-high) !important;
   box-shadow: var(--md-sys-elevation-level1) !important;
+}
+
+/* 85 — Recent Desktop UI: Bottom Terminal, Split Panes, Download Drawer & Cards */
+:root[data-agy-theme="md3e"] [data-testid="bottom-terminal-panel"] {
+  border-top-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
+}
+:root[data-agy-theme="md3e"] [data-testid="bottom-terminal-panel-sidebar"] {
+  border-left-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
+  background: var(--md-sys-color-surface-container-low);
+}
+:root[data-agy-theme="md3e"] [data-testid^="bottom-terminal-panel-row-"] {
+  border-radius: var(--md-sys-shape-corner-full);
+}
+:root[data-agy-theme="md3e"] [data-testid^="bottom-terminal-panel-row-"].bg-secondary {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+:root[data-agy-theme="md3e"] [data-split-panes] [data-testid="tiling-splitter"] > [data-splitter-band]::after {
+  background: var(--md-sys-color-outline);
+}
+:root[data-agy-theme="md3e"] [data-testid="webview-download-drawer"] > .border-b {
+  border-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
+}
+:root[data-agy-theme="md3e"] [data-testid="running-items-card"] :is([data-testid="running-items-subagents"], [data-testid="running-items-tasks"]) > div:not(:first-child) button,
+:root[data-agy-theme="md3e"] [data-testid="webview-download-drawer"] button {
+  border-radius: var(--md-sys-shape-corner-full);
+}
+:root[data-agy-theme="md3e"] [data-testid="browser-omnibox-pill"],
+:root[data-agy-theme="md3e"] [data-testid="sidebar-agent-hover-card"],
+:root[data-agy-theme="md3e"] [data-testid="customization-card"] {
+  border-color: transparent;
+  background: var(--md-sys-color-surface-container-low);
+}
+:root[data-agy-theme="md3e"] [data-testid="plugin-sidebar-sortable-item"] > * {
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+/* 86 — High-Frequency 2.41+ Surfaces: Model Effort Pills, Takeover / Ask-Question
+   / Permission Cards, Markdown Tables & Conversation Navigator */
+
+/* Model picker Effort segmented pills */
+:root[data-agy-theme="md3e"] [data-testid="model-selector-picker-effort-box"] [data-slot="toggle-group"] {
+  padding: 3px;
+  gap: 2px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-highest);
+}
+:root[data-agy-theme="md3e"] [data-testid="model-selector-picker-effort-pill"] {
+  min-height: 26px;
+  padding: 2px 10px !important;
+  border-radius: var(--md-sys-shape-corner-full) !important;
+  font: var(--md-sys-typescale-label-medium);
+  color: var(--md-sys-color-on-surface-variant);
+  transition: background-color var(--md-state), color var(--md-state), border-radius var(--md-fast);
+}
+:root[data-agy-theme="md3e"] [data-testid="model-selector-picker-effort-pill"]:hover:not(:disabled) {
+  background: var(--md-hover);
+  color: var(--md-sys-color-on-surface);
+}
+:root[data-agy-theme="md3e"] [data-testid="model-selector-picker-effort-pill"][data-suggested="true"]:not([data-pressed]):not([aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
+  color: var(--md-sys-color-primary);
+}
+:root[data-agy-theme="md3e"] [data-testid="model-selector-picker-effort-pill"]:is([data-pressed], [aria-pressed="true"]) {
+  background: var(--md-sys-color-secondary-container) !important;
+  color: var(--md-sys-color-on-secondary-container) !important;
+}
+:root[data-agy-theme="md3e"] [data-testid="model-selector-mode-pill"] {
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+/* Takeover / Ask-Question / Inline Permission cards */
+:root[data-agy-theme="md3e"] .agy-takeover-frame {
+  padding: 0;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: transparent;
+  box-shadow: var(--md-sys-elevation-level2);
+}
+:root[data-agy-theme="md3e"] .agy-takeover-card {
+  padding: 10px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: var(--md-sys-color-surface-container-high);
+  box-shadow: none;
+}
+:root[data-agy-theme="md3e"] .agy-takeover-card [data-testid="ask-question-option"],
+:root[data-agy-theme="md3e"] .agy-takeover-card label:has([data-testid="ask-question-writein"]) {
+  border-color: transparent;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container);
+  transition: background-color var(--md-state), border-radius var(--md-fast), color var(--md-state);
+}
+:root[data-agy-theme="md3e"] .agy-takeover-card [data-testid="ask-question-option"]:hover,
+:root[data-agy-theme="md3e"] .agy-takeover-card label:has([data-testid="ask-question-writein"]):hover {
+  background: var(--md-sys-color-surface-container-highest);
+}
+:root[data-agy-theme="md3e"] .agy-takeover-card [data-testid="ask-question-option"]:has(input:checked) {
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+:root[data-agy-theme="md3e"] .agy-takeover-card [data-testid="ask-question-option"]:has(input:checked) [data-testid="ask-question-option-text"] {
+  color: var(--md-sys-color-on-secondary-container);
+}
+:root[data-agy-theme="md3e"] [data-testid="ask-question-shortcut-badge"],
+:root[data-agy-theme="md3e"] [data-testid="ask-question-writein-shortcut-badge"] {
+  border-color: transparent;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container-highest);
+}
+:root[data-agy-theme="md3e"] [data-testid="inline-permission-card"] {
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-high);
+  box-shadow: var(--md-sys-elevation-level1);
+}
+:root[data-agy-theme="md3e"] [data-testid="inline-permission-card"] [data-testid="inline-permission-badge"] {
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+/* Markdown tables & expanded table modal */
+:root[data-agy-theme="md3e"] .agy-md-table {
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 50%, transparent);
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-low);
+}
+:root[data-agy-theme="md3e"] .agy-md-table table thead th {
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-label-large);
+  border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+}
+:root[data-agy-theme="md3e"] .agy-md-table table tbody td {
+  border-bottom-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 30%, transparent);
+}
+:root[data-agy-theme="md3e"] .agy-md-table table tbody tr:hover td {
+  background: var(--md-hover);
+}
+:root[data-agy-theme="md3e"] [data-testid="markdown-table-modal"] {
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: var(--md-sys-color-surface-container-high);
+  box-shadow: var(--md-sys-elevation-level3);
+}
+:root[data-agy-theme="md3e"] [data-testid="markdown-table-modal"] > .border-b {
+  border-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 40%, transparent);
+}
+
+/* Conversation navigator rail & floating preview cards */
+:root[data-agy-theme="md3e"] [data-testid="conversation-navigator-card"],
+:root[data-agy-theme="md3e"] [data-testid="conversation-navigator-group-card"] {
+  border-radius: var(--md-sys-shape-corner-medium);
+  transition: background-color var(--md-state);
+}
+:root[data-agy-theme="md3e"] [data-testid="conversation-navigator-card"]:hover {
+  background: var(--md-hover);
+}
+
+/* 87 — Expressive Motion & Shape Morphing (GPU Compositor Only) ------------ */
+
+/* Overview panel: spring open (spatial-medium), crisp exit (effect-fast) */
+:root[data-agy-theme="md3e"] .animate-overview-panel {
+  transform-origin: top right;
+  transition: opacity var(--md-color-fast), transform var(--md-medium) !important;
+}
+:root[data-agy-theme="md3e"] .animate-overview-panel[data-starting-style],
+:root[data-agy-theme="md3e"] .animate-overview-panel[data-ending-style] {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.92);
+}
+:root[data-agy-theme="md3e"] .animate-overview-panel[data-ending-style] {
+  transition: opacity var(--md-color-fast), transform var(--md-color-fast) !important;
+}
+:root[data-agy-theme="md3e"] .animate-overview-panel[data-instant] {
+  transition: none !important;
+}
+
+/* Dialogs, floating composer & takeover cards: spring enter */
+:root[data-agy-theme="md3e"] .agy-dialog {
+  transition: opacity var(--md-color-fast), transform var(--md-fast);
+}
+@starting-style {
+  :root[data-agy-theme="md3e"] .agy-dialog {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+}
+:root[data-agy-theme="md3e"] .agy-floating-composer-presence {
+  transition: opacity 120ms ease-out, transform 140ms ease-out, visibility 0s linear 140ms;
+}
+:root[data-agy-theme="md3e"] .agy-floating-composer-presence[data-visible="true"] {
+  transition: opacity var(--md-color-fast), transform var(--md-fast), visibility 0s linear 0ms;
+}
+:root[data-agy-theme="md3e"] .agy-takeover-frame {
+  transition: opacity var(--md-color-fast), transform var(--md-fast);
+}
+@starting-style {
+  :root[data-agy-theme="md3e"] .agy-takeover-frame {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+/* Titlebar icon buttons: M3 Expressive toggle shape morph (circle -> 10px square
+   when selected, 8px + micro-scale on press) */
+:root[data-agy-theme="md3e"] :is(
+  [data-testid="toggle-overview-panel"],
+  [data-testid="toggle-aux-sidebar"],
+  [data-testid="toggle-bottom-terminal-panel"],
+  [data-testid="sidebar-toggle"],
+  [data-testid="sidebar-search-button"],
+  [data-testid="titlebar-more-actions"]
+) {
+  border-radius: var(--md-sys-shape-corner-full);
+  transition:
+    border-radius var(--md-fast),
+    scale var(--md-fast),
+    background-color var(--md-state),
+    color var(--md-state);
+}
+:root[data-agy-theme="md3e"] :is(
+  [data-testid="toggle-overview-panel"],
+  [data-testid="toggle-aux-sidebar"],
+  [data-testid="toggle-bottom-terminal-panel"]
+)[aria-pressed="true"] {
+  border-radius: 10px;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+:root[data-agy-theme="md3e"] :is(
+  [data-testid="toggle-overview-panel"],
+  [data-testid="toggle-aux-sidebar"],
+  [data-testid="toggle-bottom-terminal-panel"],
+  [data-testid="sidebar-toggle"],
+  [data-testid="sidebar-search-button"],
+  [data-testid="titlebar-more-actions"]
+):active {
+  border-radius: 8px;
+  scale: 0.94;
+}
+
+/* Collapsible triggers (thinking / worked-for / tool-group / progress):
+   overshoot chevron + spring content slide + press shape morph */
+:root[data-agy-theme="md3e"] :is(
+  [data-testid="thinking-collapsible-trigger"],
+  [data-testid="worked-for-collapsible"],
+  [data-testid="tool-group-collapsible"],
+  [data-testid="progress-updates-collapsible"]
+) {
+  transition: background-color var(--md-state), border-radius var(--md-fast);
+}
+:root[data-agy-theme="md3e"] :is(
+  [data-testid="thinking-collapsible-trigger"],
+  [data-testid="worked-for-collapsible"],
+  [data-testid="tool-group-collapsible"],
+  [data-testid="progress-updates-collapsible"]
+):active {
+  border-radius: 10px;
+}
+:root[data-agy-theme="md3e"] :is(
+  [data-testid="thinking-collapsible-trigger"],
+  [data-testid="worked-for-collapsible"],
+  [data-testid="tool-group-collapsible"],
+  [data-testid="progress-updates-collapsible"]
+) > svg {
+  transition: transform 300ms cubic-bezier(0.2, 0, 0, 1.2), rotate 300ms cubic-bezier(0.2, 0, 0, 1.2) !important;
+}
+:root[data-agy-theme="md3e"] :is(
+  [data-testid="thinking-collapsible-trigger"],
+  [data-testid="worked-for-collapsible"],
+  [data-testid="tool-group-collapsible"],
+  [data-testid="progress-updates-collapsible"]
+) ~ div.overflow-y-auto {
+  transition: opacity var(--md-color-fast), transform var(--md-fast) !important;
+}
+
+/* Press shape morph & micro-tactile feedback on effort pills, options & sidebar rows */
+:root[data-agy-theme="md3e"] :is([data-testid="model-selector-picker-effort-pill"], [data-testid="model-selector-mode-pill"]):active:not(:disabled) {
+  border-radius: 8px !important;
+  scale: 0.96;
+}
+:root[data-agy-theme="md3e"] .agy-takeover-card [data-testid="ask-question-option"]:active {
+  border-radius: 10px;
+  scale: 0.99;
+}
+:root[data-agy-theme="md3e"] [data-testid="conversation-row-sidebar"]:active,
+:root[data-agy-theme="md3e"] [data-sidebar-row-id]:active,
+:root[data-agy-theme="md3e"] [data-testid="plugin-sidebar-sortable-item"] > *:active {
+  scale: 0.988;
+}
+
+/* 88 — Antigravity 2.43+ New Surfaces: Voice Dock, Auto-Locale Bar,
+   Workspace Trust & Browser Security/Prompt Overlays ----------------------- */
+:root[data-agy-theme="md3e"] [data-testid="app-logo-menu-trigger"] {
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-on-surface-variant);
+  transition: background-color var(--md-state), color var(--md-state), border-radius var(--md-fast);
+}
+:root[data-agy-theme="md3e"] [data-testid="app-logo-menu-trigger"]:hover {
+  background: var(--md-hover);
+  color: var(--md-sys-color-on-surface);
+}
+:root[data-agy-theme="md3e"] [data-testid="app-logo-menu-trigger"][data-popup-open] {
+  border-radius: 10px;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+/* Floating Voice Dock, Speed Panel & Mic Warning */
+:root[data-agy-theme="md3e"] [data-testid="voice-dock-composer"] > div {
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: var(--md-sys-color-surface-container-high);
+  box-shadow: var(--md-sys-elevation-level3);
+}
+:root[data-agy-theme="md3e"] [data-testid="voice-speed-panel"] {
+  color: var(--md-sys-color-on-surface);
+}
+:root[data-agy-theme="md3e"] [data-testid="voice-speed-panel"] [data-testid="voice-speed-track"] {
+  background: var(--md-sys-color-surface-container-highest);
+  box-shadow: none;
+}
+:root[data-agy-theme="md3e"] [data-testid="voice-speed-panel"] [data-testid="voice-speed-fill"] {
+  background: var(--md-sys-color-primary);
+}
+:root[data-agy-theme="md3e"] [data-testid="voice-mic-warning"] {
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-level2);
+}
+
+/* Auto-Locale Butter Bar (i18n switch banner) */
+:root[data-agy-theme="md3e"] [data-testid="auto-locale-butter-bar"] {
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  box-shadow: var(--md-sys-elevation-level1);
+}
+:root[data-agy-theme="md3e"] [data-testid="auto-locale-butter-bar"] button {
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+/* Workspace Trust Modal & Restricted Banner */
+:root[data-agy-theme="md3e"] [data-testid="workspace-trust-restricted-banner"] {
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-level1);
+}
+:root[data-agy-theme="md3e"] [data-testid="workspace-trust-folder-list"] {
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container);
+}
+:root[data-agy-theme="md3e"] [data-testid="workspace-trust-modal"] button,
+:root[data-agy-theme="md3e"] [data-testid="workspace-trust-restricted-banner"] button {
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+/* Embedded Browser: URL Security, Prompt Card, Device Chooser & Draft Capsule */
+:root[data-agy-theme="md3e"] [data-testid="webview-prompt-card"],
+:root[data-agy-theme="md3e"] [data-testid="webview-device-chooser-bubble"] {
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-level3);
+}
+:root[data-agy-theme="md3e"] [data-testid="url-security-popover"] {
+  color: var(--md-sys-color-on-surface);
+}
+:root[data-agy-theme="md3e"] [data-testid="url-security-popover"] button,
+:root[data-agy-theme="md3e"] [data-testid="webview-prompt-card"] button,
+:root[data-agy-theme="md3e"] [data-testid="webview-device-chooser-bubble"] button,
+:root[data-agy-theme="md3e"] [data-testid="webview-picked-element-actions"] button {
+  border-radius: var(--md-sys-shape-corner-full);
+}
+:root[data-agy-theme="md3e"] [data-testid="webview-url-bar-draft-capsule"] {
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+/* Sent user message bubble: subtle GPU float-in (zero layout shift) */
+:root[data-agy-theme="md3e"] [data-testid="user-message-bubble"] {
+  transition: opacity var(--md-color-fast), transform var(--md-fast);
+}
+@starting-style {
+  :root[data-agy-theme="md3e"] [data-testid="user-message-bubble"] {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+/* Full reduced-motion guard for all Expressive animations */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-agy-theme="md3e"] .animate-overview-panel,
+  :root[data-agy-theme="md3e"] .agy-dialog,
+  :root[data-agy-theme="md3e"] .agy-floating-composer-presence,
+  :root[data-agy-theme="md3e"] .agy-takeover-frame,
+  :root[data-agy-theme="md3e"] [data-testid="user-message-bubble"],
+  :root[data-agy-theme="md3e"] [data-testid="breadcrumb-segment"],
+  :root[data-agy-theme="md3e"] [data-testid="toggle-overview-panel"],
+  :root[data-agy-theme="md3e"] [data-testid="toggle-aux-sidebar"],
+  :root[data-agy-theme="md3e"] [data-testid="toggle-bottom-terminal-panel"],
+  :root[data-agy-theme="md3e"] [data-testid="sidebar-toggle"],
+  :root[data-agy-theme="md3e"] [data-testid="sidebar-search-button"],
+  :root[data-agy-theme="md3e"] [data-testid="titlebar-more-actions"],
+  :root[data-agy-theme="md3e"] [data-testid="thinking-collapsible-trigger"],
+  :root[data-agy-theme="md3e"] [data-testid="worked-for-collapsible"],
+  :root[data-agy-theme="md3e"] [data-testid="tool-group-collapsible"],
+  :root[data-agy-theme="md3e"] [data-testid="progress-updates-collapsible"],
+  :root[data-agy-theme="md3e"] [data-testid="thinking-collapsible-trigger"] > svg,
+  :root[data-agy-theme="md3e"] [data-testid="worked-for-collapsible"] > svg,
+  :root[data-agy-theme="md3e"] [data-testid="tool-group-collapsible"] > svg,
+  :root[data-agy-theme="md3e"] [data-testid="progress-updates-collapsible"] > svg,
+  :root[data-agy-theme="md3e"] [data-testid="thinking-collapsible-trigger"] ~ div.overflow-y-auto,
+  :root[data-agy-theme="md3e"] [data-testid="worked-for-collapsible"] ~ div.overflow-y-auto,
+  :root[data-agy-theme="md3e"] [data-testid="tool-group-collapsible"] ~ div.overflow-y-auto,
+  :root[data-agy-theme="md3e"] [data-testid="progress-updates-collapsible"] ~ div.overflow-y-auto {
+    transition: none !important;
+    animation: none !important;
+    scale: none !important;
+  }
 }
 
 /* 90 — Swarm and other sidecar panes: themes/frames/md3e.css. They are
