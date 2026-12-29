@@ -763,14 +763,14 @@ webview[style*="opacity: 0.005"] {
 }
 
 /* 80 — Voice Mode & Gemini Live: E-Ink Paper Aesthetic */
-:root[data-agy-theme="paper"] [data-testid="voice-live-pill"] {
+:root[data-agy-theme="paper"] [data-testid="voice-live-pill"]:not(.bg-red-600) {
   background: var(--p-raised) !important;
   color: var(--p-text-max) !important;
   border: 1px solid var(--p-line-2) !important;
   border-radius: 4px !important;
   transition: background-color 0.1s ease, color 0.1s ease !important;
 }
-:root[data-agy-theme="paper"] [data-testid="voice-live-pill"]:hover {
+:root[data-agy-theme="paper"] [data-testid="voice-live-pill"]:not(.bg-red-600):hover {
   background: var(--p-high) !important;
 }
 :root[data-agy-theme="paper"] [data-testid="voice-start-button"] {

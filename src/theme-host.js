@@ -11,7 +11,7 @@ function agyThemeHost(bundle) {
   // Bump when this file's code changes. A same-version host only takes the
   // new bundle; an older one would keep running its old code through
   // update(), so it is disposed and replaced (same task: no flash).
-  const HOST_VERSION = 35;   // also bump when a module it starts (context-card, turn-tokens, loading-/progress-indicator, quota rings, code-tools) changes: the host starts them once
+  const HOST_VERSION = 36;   // also bump when a module it starts (context-card, turn-tokens, loading-/progress-indicator, quota rings, code-tools) changes: the host starts them once
   // Sidecar frames (plugin://) have their own host, frame-host.js: this one
   // is the window's
   if (location.protocol === 'plugin:') return null;
@@ -642,18 +642,26 @@ function agyThemeHost(bundle) {
   }
 
   let appMenuBuilt = false;
+  let appMenuSig = '';
   function buildAppMenu(force = false) {
     const forced = force === true;
     if (!appMenu || (!forced && appMenu.open)) return;
-    if (appMenuBuilt && !forced) {
+    const nextMenus = readAppMenus();
+    if (!nextMenus.length && !forced) return;
+    // Always refresh appMenus so onAppMenuSelect invokes fresh React closures
+    // even when menu structure is unchanged and DOM rebuild is skipped.
+    appMenus = nextMenus;
+    const nextSig = nextMenus
+      .map((m) => `${m.title}:${m.options.map((o) => `${o.label}|${o.shortcut ?? ''}|${o.nonSelectable ? 1 : 0}`).join(',')}`)
+      .join('||');
+    if (appMenuBuilt && !forced && nextSig === appMenuSig) {
       for (const item of appMenu.querySelectorAll('md-menu-item[value^="theme:"]')) {
         const val = item.getAttribute('value') || '';
         item.selected = (val === `theme:${current?.key}`);
       }
       return;
     }
-    appMenus = readAppMenus();
-    if (!appMenus.length && !forced) return;
+    appMenuSig = nextSig;
     const t = uiText();
     const items = appMenus.map((m, i) => {
       const top = menuItem(m.title);
@@ -786,10 +794,11 @@ function agyThemeHost(bundle) {
     trigger.setAttribute('aria-expanded', 'false');
   }
   function onMenuKey(e) {
-    const items = [...menu.querySelectorAll('[role="menuitemradio"]')];
+    const items = [...menu.querySelectorAll('[role="menuitemradio"]')].filter((el) => el.offsetParent !== null);
+    if (!items.length) return;
     const i = items.indexOf(shadow.activeElement);
     if (e.key === 'ArrowDown') { items[(i + 1) % items.length].focus(); e.preventDefault(); }
-    else if (e.key === 'ArrowUp') { items[(i - 1 + items.length) % items.length].focus(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { items[i <= 0 ? items.length - 1 : i - 1].focus(); e.preventDefault(); }
     else if (e.key === 'Enter' || e.key === ' ') { if (items[i]) { select(items[i].dataset.key); closeMenu(); } e.preventDefault(); }
     else if (e.key === 'Escape') { closeMenu(); trigger.focus(); }
   }

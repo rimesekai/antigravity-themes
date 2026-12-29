@@ -1150,13 +1150,13 @@ webview[style*="opacity: 0.005"] {
   background: transparent;
   box-shadow: var(--md-sys-elevation-level3);
 }
-:root[data-agy-theme="md3e"] [id="antigravity.agentSidePanelInputBox"] > div {
+:root[data-agy-theme="md3e"] [id="antigravity.agentSidePanelInputBox"] > :is(.surface-composer-card, div:only-child) {
   padding: 8px;
   border-radius: var(--md-sys-shape-corner-extra-large);
   background: var(--md-sys-color-surface-container-high);
   transition: background-color var(--md-color-fast);
 }
-:root[data-agy-theme="md3e"] [id="antigravity.agentSidePanelInputBox"]:focus-within > div {
+:root[data-agy-theme="md3e"] [id="antigravity.agentSidePanelInputBox"]:focus-within > :is(.surface-composer-card, div:only-child) {
   background: var(--md-sys-color-surface-container-highest);
 }
 :root[data-agy-theme="md3e"] :is([id="antigravity.agentSidePanelInputBox"], .surface-composer) [contenteditable="true"],
@@ -1167,7 +1167,9 @@ webview[style*="opacity: 0.005"] {
   color: var(--md-sys-color-on-surface);
   caret-color: var(--md-sys-color-primary);
 }
+:root[data-agy-theme="md3e"] :is([id="antigravity.agentSidePanelInputBox"], .surface-composer) [contenteditable="true"] ~ p[data-lexical-placeholder="true"],
 :root[data-agy-theme="md3e"] :is([id="antigravity.agentSidePanelInputBox"], .surface-composer) [contenteditable="true"] + p,
+:root[data-agy-theme="md3e"] [aria-label="Message input"][contenteditable] ~ p[data-lexical-placeholder="true"],
 :root[data-agy-theme="md3e"] [aria-label="Message input"][contenteditable] + p {
   top: 12px;
   left: 16px;
@@ -1178,7 +1180,7 @@ webview[style*="opacity: 0.005"] {
   opacity: 1;
 }
 :root[data-agy-theme="md3e"] [data-testid="add-context-button"],
-:root[data-agy-theme="md3e"] :is([id="antigravity.agentSidePanelInputBox"], .surface-composer) button.rounded-full.w-7.h-7:not(.agy-send-button),
+:root[data-agy-theme="md3e"] :is([id="antigravity.agentSidePanelInputBox"], .surface-composer) button.rounded-full.w-7.h-7:not(.agy-send-button):not([data-testid="voice-start-button"]):not([data-testid="voice-end-button"]),
 :root[data-agy-theme="md3e"] [aria-label="Add context"],
 :root[data-agy-theme="md3e"] [aria-label="Record voice memo"] {
   width: 40px;
@@ -1189,7 +1191,7 @@ webview[style*="opacity: 0.005"] {
   transition: background-color var(--md-state);
 }
 :root[data-agy-theme="md3e"] [data-testid="add-context-button"]:hover,
-:root[data-agy-theme="md3e"] :is([id="antigravity.agentSidePanelInputBox"], .surface-composer) button.rounded-full.w-7.h-7:not(.agy-send-button):hover,
+:root[data-agy-theme="md3e"] :is([id="antigravity.agentSidePanelInputBox"], .surface-composer) button.rounded-full.w-7.h-7:not(.agy-send-button):not([data-testid="voice-start-button"]):not([data-testid="voice-end-button"]):hover,
 :root[data-agy-theme="md3e"] [aria-label="Add context"]:hover,
 :root[data-agy-theme="md3e"] [aria-label="Record voice memo"]:hover {
   background: var(--md-hover);
@@ -2432,12 +2434,18 @@ webview[style*="opacity: 0.005"] {
 }
 
 /* 80 — Voice Mode & Gemini Live: Material 3 Expressive */
-:root[data-agy-theme="md3e"] [data-testid="voice-live-pill"] {
+:root[data-agy-theme="md3e"] [data-testid="voice-live-pill"]:not(.bg-red-600) {
   background: var(--md-sys-color-secondary-container) !important;
   color: var(--md-sys-color-on-secondary-container) !important;
   border-color: transparent !important;
   border-radius: var(--md-sys-shape-corner-full) !important;
   transition: background-color var(--md-state), color var(--md-state), box-shadow var(--md-color-fast) !important;
+}
+:root[data-agy-theme="md3e"] [data-testid="voice-live-pill"].bg-red-600 {
+  background: var(--md-sys-color-error) !important;
+  color: var(--md-sys-color-on-error) !important;
+  border-color: transparent !important;
+  border-radius: var(--md-sys-shape-corner-full) !important;
 }
 :root[data-agy-theme="md3e"] [data-testid="voice-live-pill"]:hover {
   box-shadow: var(--md-sys-elevation-level1) !important;
@@ -2603,7 +2611,8 @@ webview[style*="opacity: 0.005"] {
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-surface-container-highest);
 }
-:root[data-agy-theme="md3e"] [data-testid="model-selector-picker-effort-pill"] {
+:root[data-agy-theme="md3e"] [data-testid="model-selector-picker-effort-pill"],
+:root[data-agy-theme="md3e"] [data-testid="model-selector-picker-effort-box"] [data-slot="toggle-group"] button {
   min-height: 26px;
   padding: 2px 10px !important;
   border-radius: var(--md-sys-shape-corner-full) !important;
@@ -2611,15 +2620,15 @@ webview[style*="opacity: 0.005"] {
   color: var(--md-sys-color-on-surface-variant);
   transition: background-color var(--md-state), color var(--md-state), border-radius var(--md-fast);
 }
-:root[data-agy-theme="md3e"] [data-testid="model-selector-picker-effort-pill"]:hover:not(:disabled) {
+:root[data-agy-theme="md3e"] :is([data-testid="model-selector-picker-effort-pill"], [data-testid="model-selector-picker-effort-box"] [data-slot="toggle-group"] button):hover:not(:disabled) {
   background: var(--md-hover);
   color: var(--md-sys-color-on-surface);
 }
-:root[data-agy-theme="md3e"] [data-testid="model-selector-picker-effort-pill"][data-suggested="true"]:not([data-pressed]):not([aria-pressed="true"]) {
+:root[data-agy-theme="md3e"] :is([data-testid="model-selector-picker-effort-pill"], [data-testid="model-selector-picker-effort-box"] [data-slot="toggle-group"] button)[data-suggested="true"]:not([data-pressed]):not([aria-pressed="true"]) {
   background: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
   color: var(--md-sys-color-primary);
 }
-:root[data-agy-theme="md3e"] [data-testid="model-selector-picker-effort-pill"]:is([data-pressed], [aria-pressed="true"]) {
+:root[data-agy-theme="md3e"] :is([data-testid="model-selector-picker-effort-pill"], [data-testid="model-selector-picker-effort-box"] [data-slot="toggle-group"] button):is([data-pressed], [aria-pressed="true"]) {
   background: var(--md-sys-color-secondary-container) !important;
   color: var(--md-sys-color-on-secondary-container) !important;
 }
@@ -2835,7 +2844,7 @@ webview[style*="opacity: 0.005"] {
 }
 
 /* Press shape morph & micro-tactile feedback on effort pills, options & sidebar rows */
-:root[data-agy-theme="md3e"] :is([data-testid="model-selector-picker-effort-pill"], [data-testid="model-selector-mode-pill"]):active:not(:disabled) {
+:root[data-agy-theme="md3e"] :is([data-testid="model-selector-picker-effort-pill"], [data-testid="model-selector-picker-effort-box"] [data-slot="toggle-group"] button, [data-testid="model-selector-mode-pill"]):active:not(:disabled) {
   border-radius: 8px !important;
   scale: 0.96;
 }
@@ -2843,11 +2852,11 @@ webview[style*="opacity: 0.005"] {
   border-radius: 10px;
   scale: 0.99;
 }
-:root[data-agy-theme="md3e"] [data-testid="conversation-row-sidebar"]:active,
-:root[data-agy-theme="md3e"] [data-sidebar-row-id]:active,
-:root[data-agy-theme="md3e"] [data-testid="plugin-sidebar-sortable-item"] > *:active {
-  scale: 0.988;
-}
+/* Note: never apply `scale` to virtualized sidebar rows ([data-sidebar-row-id]
+   or [data-testid="conversation-row-sidebar"]) on :active — the virtualizer
+   positions rows with inline `transform: translateY(Ypx)`, and CSS `scale`
+   composes before `transform`, shifting rows upward by ~1.2% of Y and pulling
+   trailing action buttons (Archive/Pin/Kebab) out from under the pointer. */
 
 /* 88 — Antigravity 2.43+ New Surfaces: Voice Dock, Auto-Locale Bar,
    Workspace Trust & Browser Security/Prompt Overlays ----------------------- */

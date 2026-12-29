@@ -696,14 +696,14 @@ webview[style*="opacity: 0.005"] {
 }
 
 /* 80 — Voice Mode & Gemini Live Harmonization */
-:root[data-agy-theme="nordic"] [data-testid="voice-live-pill"] {
+:root[data-agy-theme="nordic"] [data-testid="voice-live-pill"]:not(.bg-red-600) {
   background: var(--nord2) !important;
   color: var(--nord8) !important;
   border: 1px solid var(--nord3) !important;
   border-radius: 9999px !important;
   transition: background-color 0.15s ease, color 0.15s ease !important;
 }
-:root[data-agy-theme="nordic"] [data-testid="voice-live-pill"]:hover {
+:root[data-agy-theme="nordic"] [data-testid="voice-live-pill"]:not(.bg-red-600):hover {
   background: var(--nord1) !important;
   color: var(--nord6) !important;
 }
